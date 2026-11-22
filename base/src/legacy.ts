@@ -26,7 +26,7 @@ function get_ip(req: Request, res: Response) {
 		const xff = req.header('X-Forwarded-For');
 		res.setHeader('Content-Type', 'text/plain');
 		res.setHeader('Access-Control-Allow-Origin', '*');
-		res.status(200).send(xff);
+		res.status(200).send(xff+'\n');
 	} catch (err) {
 		res.status(500).send({ msg: "error sorry" });
 	}
