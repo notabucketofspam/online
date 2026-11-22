@@ -1,10 +1,11 @@
-
 // ---------------- some stuff about product keys
 async function show_product_keys() {
 	/**@type{HTMLTableSectionElement} */
 	var teebod = document.querySelector('#the-box-with-product-keys tbody');
 	teebod.replaceChildren();
-	const res = await fetch('/api/pkey/list');
+	const res = await fetch('/api/pkey/list', {
+		cache: "no-store"
+	});
 	if (res.ok) {
 		const data = await res.json();
 		for (const [key, name] of Object.entries(data.pkeys)) {
@@ -16,29 +17,36 @@ async function show_product_keys() {
 			var del_cell = document.createElement('td');
 			var del_btn = document.createElement('button');
 			del_btn.innerText = 'delete';
-			del_btn.addEventListener('click', async function () {
-				// if (confirm(`Are you sure you want to delete the product key "${name}"?`)) {
-				if (true) {
-					const res = await fetch('/api/pkey/delete', {
-						method: 'POST',
-						headers: {
-							'Content-Type': 'application/json'
-						},
-						body: JSON.stringify({ key })
-					});
-					if (res.ok) {
-						alert_II('DELETE OK');
-						show_product_keys();
-					} else {
-						alert_II('Failed to delete the product key.');
-					}
-				}
-			});
+			del_btn.setAttribute('data-key', key);
+			del_btn.addEventListener('click', Bev_deleteProductKey);
 			del_cell.appendChild(del_btn);
 			row.appendChild(del_cell);
 			row.appendChild(name_cell);
 			row.appendChild(key_cell);
 			teebod.appendChild(row);
+		}
+	}
+}
+
+/**@param {PointerEvent} ev*/
+async function Bev_deleteProductKey(ev) {
+	const key = ev.target?.getAttribute('data-key');
+	if (typeof key === 'string') {
+		if (true) {
+			const res = await fetch('/api/pkey/delete', {
+				method: 'POST',
+				cache: "no-store",
+				headers: {
+					'Content-Type': 'application/json'
+				},
+				body: JSON.stringify({ key })
+			});
+			if (res.ok) {
+				alert_II('DELETE OK');
+				show_product_keys();
+			} else {
+				alert_II('Failed to delete the product key.');
+			}
 		}
 	}
 }
@@ -57,6 +65,7 @@ async function pleaseGenerateProductKey(ev) {
 		}
 		const res = await fetch('/api/pkey/create', {
 			method: 'POST',
+			cache: "no-store",
 			headers: {
 				'Content-Type': 'application/json'
 			},
@@ -64,7 +73,7 @@ async function pleaseGenerateProductKey(ev) {
 		});
 		if (res.ok) {
 			const data = await res.json();
-			// alert_II(`New product key generated:<br/>${data.key}`);
+			 alert_II(`New product key generated:<br/>${data.key}`);
 			show_product_keys();
 		}
 
@@ -81,6 +90,7 @@ document.getElementById('genpk_form')?.addEventListener('submit', pleaseGenerate
 // ---- delete account ----
 document.getElementById('delete_this')?.addEventListener('click', async function () {
 	try {
+		throw 0;
 		const response = await fetch('/api/users/delete');
 		if (response.ok) {
 			alert_II('ok');
@@ -102,7 +112,10 @@ var authStatusArea = document.getElementById('auth-status-area');
 // --- Logout Handler ---
 logoutButton?.addEventListener('click', async function () {
 	try {
-		const response = await fetch('/api/users/logout', { method: 'POST' });
+		const response = await fetch('/api/users/logout', {
+			cache: "no-store",
+			method: 'POST'
+		});
 		if (response.ok) {
 			updateUiForUser(null);
 			localStorage.removeItem("online_username");
@@ -170,6 +183,7 @@ document.getElementById('api_users_add')?.addEventListener('submit', async funct
 		let capResponse = get_capWidget_from_event(event);
 		const response = await fetch('/api/users/ask-for-token', {
 			method: 'POST',
+			cache:"no-store",
 			headers: {
 				'Content-Type': 'application/json'
 			},
@@ -203,6 +217,7 @@ document.getElementById('api_users_login')?.addEventListener('submit', async fun
 		let capResponse = get_capWidget_from_event(event);
 		const response = await fetch('/api/users/login', {
 			method: 'POST',
+			cache:"no-store",
 			headers: {
 				'Content-Type': 'application/json'
 			},
