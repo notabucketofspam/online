@@ -34,7 +34,7 @@ async function trigonometry(): Promise<Buffer | null> {
 	try {
 		const promptext = generatePromptText();
 		const the_request = gemini_request_body(promptext);
-		const result = await gemini_request(the_request);
+		const [result, mime] = await gemini_request(the_request);
 		if (result) {
 			labeouf = Buffer.from(result, "base64");
 		}
@@ -46,15 +46,12 @@ async function trigonometry(): Promise<Buffer | null> {
 
 interface GeminiRequest {
 	model: string;
-	input: {
-		type: "text";
-		text: string;
-	};
+	input: string;
 	generation_config: {
 		temperature: number;
 		max_output_tokens: number;
 		top_p: number;
-		top_k: number;
+		// top_k: number;
 		thinking_level: "minimal";
 		image_config: {
 			aspect_ratio: string;
@@ -68,16 +65,13 @@ interface GeminiRequest {
 /**generate the body that we gotta use in the request*/
 function gemini_request_body(prompt: string): GeminiRequest {
 	return {
-		"model": "models/gemini-3.1-flash-lite-image",
-		"input": {
-			"type": "text",
-			"text": prompt
-		},
+		"model": "gemini-3.1-flash-lite-image",
+		"input": prompt,
 		"generation_config": {
 			"temperature": 1,
 			"max_output_tokens": 65536,
 			"top_p": 1,
-			"top_k": 64,
+			// "top_k": 64,
 			"thinking_level": "minimal",
 			"image_config": {
 				"aspect_ratio": "1:1",
@@ -109,8 +103,9 @@ function generatePromptText(): string {
 }
 
 /**actually send it*/
-async function gemini_request(the_request: GeminiRequest): Promise<string> {
+async function gemini_request(the_request: GeminiRequest): Promise<[string, string]> {
 	let ostrich = '';
+	let mime_type = 'image/jpeg';
 	try {
 		const GEMINI_API_KEY = await astext_p("./keys/GEMINI_API_KEY_paid");
 		const headers = {
@@ -124,24 +119,31 @@ async function gemini_request(the_request: GeminiRequest): Promise<string> {
 			headers,
 			body,
 		});
-		const json = await response.json();
-		const steps = json?.steps;
-		if (steps instanceof Array) {
-			let our_step = steps.find((step: any) => step?.type === 'model_output');
-			if (our_step) {
-				const content = our_step?.content;
-				if (content instanceof Array) {
-					let our_content = content.find((c: any) => c?.type === 'image');
-					if (our_content) {
-						ostrich = our_content?.data;
+		if (response.ok) {
+			// we are swell
+			const json = await response.json();
+			const steps = json?.steps;
+			if (steps instanceof Array) {
+				let our_step = steps.find((step: any) => step?.type === 'model_output');
+				if (our_step) {
+					const content = our_step?.content;
+					if (content instanceof Array) {
+						let our_content = content.find((c: any) => c?.type === 'image');
+						if (our_content) {
+							ostrich = our_content?.data;
+							mime_type = our_content?.mime_type;
+						}
 					}
 				}
 			}
+		} else {
+			// bad
+			console.error((await response.text()));
 		}
 	} catch (err) {
 		console.error('Error during Gemini request:', err);
 	}
-	return ostrich;
+	return [ostrich, mime_type];
 }
 
 interface GeminiRequest_II {
