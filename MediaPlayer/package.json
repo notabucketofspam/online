@@ -1,8 +1,8 @@
 {
-  "name": "mediaplayer",
-  "private": true,
+  "name": "@notabucketofspam/mediaplayer",
+  "private": false,
   "version": "1.0.0",
-  "description": "",
+  "description": "This is not Windows Media Player",
   "main": "dist/MediaPlayer.js",
   "types": "dist/MediaPlayer.d.ts",
   "exports": {
@@ -11,15 +11,21 @@
       "import": "./dist/MediaPlayer.js"
     }
   },
+  "files": [
+    "dist",
+    "!dist/tsconfig.tsbuildinfo",
+    "src"
+  ],
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "build": "tsc --build",
-    "clean": "tsc --build --clean"
+    "clean": "tsc --build --clean",
+    "prepublishOnly": "npm run build"
   },
   "keywords": [],
   "type": "module",
   "devDependencies": {
-    "@types/node": "^22.20.3",
+    "@types/node": "^26.6.12",
     "typescript": "^7.0.2"
   }
 }
