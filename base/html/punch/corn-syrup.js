@@ -355,3 +355,31 @@ async function pleaseLetMeJoin(punch) {
   }
 }
 
+// ======================== SOUNDS ???
+
+var MediaPlayer;
+MediaPlayer ??= window.MediaPlayer;
+async function getTheMediaPlayer() {
+  if (typeof MediaPlayer === 'undefined') {
+    const MediaPlayerModule = await import('https://waluigi-servebeer.com/dlc/MediaPlayer/MediaPlayer.js');
+    MediaPlayer = new MediaPlayerModule.default();
+		window.MediaPlayer ??= MediaPlayer;
+  }
+}
+getTheMediaPlayer();
+/**@param {PointerEvent} ev*/
+async function playThisSpecificSound(ev) {
+  try {
+    const target = ev.target;
+    if (target instanceof HTMLButtonElement) {
+      const dataSound = target.getAttribute('data-soundsrc');
+      if (typeof dataSound === 'string') {
+        if (typeof MediaPlayer !== 'undefined') {
+					await MediaPlayer.beep(dataSound);
+        }
+      }
+    }
+  } catch (erronoimo) {}
+}
+document.getElementById('BigBillHellsCars_how_does_it_work')?.addEventListener('click', playThisSpecificSound);
+document.getElementById('GordonMahUng_fuck_you_Steve_Jobs')?.addEventListener('click', playThisSpecificSound);

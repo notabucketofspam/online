@@ -35,7 +35,7 @@
     "express-session": "^1.19.0",
     "livekit-client": "^2.22.4",
     "livekit-server-sdk": "^2.19.1",
-    "mediaplayer": "file:../MediaPlayer",
+    "@notabucketofspam/mediaplayer": "^1.0.0",
     "oci-sdk": "^2.143.0",
     "oracledb": "^26.0.0",
     "rate-limit-redis": "^6.0.1",

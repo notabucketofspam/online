@@ -6,6 +6,7 @@ export default defineConfig({
   },
   input: "src/goobo/detroit.ts",
   build: {
+    sourcemap:true,
     target: 'esnext',
     // lib: {
     //   entry: 'src/goobo/detroit.ts',

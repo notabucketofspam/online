@@ -1,8 +1,10 @@
 @ECHO off
 TITLE %~nx0
 
+ECHO Pushing MediaPlayer...
 cd MediaPlayer
-CALL build
+CALL push
+ECHO.
 CD ..
 
 ECHO Pushing chat...

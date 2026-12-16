@@ -8,7 +8,7 @@ import {
 } from "livekit-client";
 
 import { createLivekitWidget } from "chat";
-import MediaPlayer from "MediaPlayer";
+import MediaPlayer from "@notabucketofspam/mediaplayer";
 
 const livekitSound = {
 	join: '/page/soundboard/opodes/MLG/Discord%20join%20voice%20chat.opus',
@@ -31,6 +31,7 @@ function CALL_unmount() {
 function CALL_mount() {
 	try {
 		CALL_unmount();
+		//@ts-ignore
 		unmount = createLivekitWidget('the-freezer', room, livekit_token, LIVEKIT_URL);
 	} catch (e) {}
 }

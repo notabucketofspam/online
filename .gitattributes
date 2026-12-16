@@ -7,6 +7,8 @@
 *.service text eol=lf
 *.timer text eol=lf
 **/vhost/*.conf text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
 
 ###############################################################################
 # Set default behavior for command prompt diff.

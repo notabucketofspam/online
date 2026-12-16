@@ -1,5 +1,7 @@
 import {Room, RoomEvent, Track, createLocalAudioTrack} from 'https://esm.sh/livekit-client';
+import ImportedMediaPlayer from 'https://waluigi-servebeer.com/dlc/MediaPlayer/MediaPlayer.js';
 
+var MediaPlayer = window.MediaPlayer ?? new ImportedMediaPlayer();
 var LIVEKIT_URL = 'wss://livekit.waluigi-servebeer.com';
 /**@type{Room} */
 var room = new Room();
@@ -11,9 +13,9 @@ var livekit = {
   init() {
   },
   sound: {
-    join: 'MLG/Discord%20join%20voice%20chat',
-    leave: 'MLG/Discord%20leave%20voice%20chat',
-    disconnect: 'MLG/Discord%20disconnect%20voice%20chat',
+    join: '/page/soundboard/opodes/MLG/Discord%20join%20voice%20chat.opus',
+    leave: '/page/soundboard/opodes/MLG/Discord%20leave%20voice%20chat.opus',
+    disconnect: '/page/soundboard/opodes/MLG/Discord%20disconnect%20voice%20chat.opus',
   }
 };
 window.livekit = livekit;
@@ -180,13 +182,13 @@ room.on(RoomEvent.TrackSubscribed, (track, publication, participant) => {
 room.on(RoomEvent.ParticipantConnected, (participant) => {
   // console.log(`${participant.name} joined`);
   updateParticipantList();
-  window.MediaPlayer?.beep(livekit.sound.join);
+  MediaPlayer.beep(livekit.sound.join);
 });
 
 room.on(RoomEvent.ParticipantDisconnected, (participant) => {
   // console.log(`${participant.name} left`);
   updateParticipantList();
-  window.MediaPlayer?.beep(livekit.sound.leave);
+  MediaPlayer.beep(livekit.sound.leave);
 });
 
 /**
@@ -229,7 +231,7 @@ async function joinVoiceChannel(roomcode) {
     updateParticipantList();
     // setTimeout(loadActiveRooms, 100);
 
-		window.MediaPlayer?.beep(livekit.sound.join);
+		MediaPlayer.beep(livekit.sound.join);
   } catch (err) {
 		console.error('Error joining voice channel:', err);
   }
@@ -254,7 +256,7 @@ async function leaveVoiceChannel() {
 		}
 
     // console.log('Disconnected from the room.');
-    window.MediaPlayer?.beep(livekit.sound.disconnect);
+    MediaPlayer.beep(livekit.sound.disconnect);
 
 		clearParticipantList();
 

@@ -35,7 +35,7 @@ export async function listAllGuilds() {
 	return guilds;
 }
 
-import MediaPlayer from "MediaPlayer";
+import MediaPlayer from "@notabucketofspam/mediaplayer";
 const wmp = new MediaPlayer();
 
 export async function modal_ListAllGuilds() {
