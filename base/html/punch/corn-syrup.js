@@ -361,7 +361,7 @@ var MediaPlayer;
 MediaPlayer ??= window.MediaPlayer;
 async function getTheMediaPlayer() {
   if (typeof MediaPlayer === 'undefined') {
-    const MediaPlayerModule = await import('https://waluigi-servebeer.com/dlc/MediaPlayer/MediaPlayer.js');
+    const MediaPlayerModule = await import('/dlc/MediaPlayer/MediaPlayer.js');
     MediaPlayer = new MediaPlayerModule.default();
 		window.MediaPlayer ??= MediaPlayer;
   }

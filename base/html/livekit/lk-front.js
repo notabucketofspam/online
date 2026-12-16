@@ -1,5 +1,5 @@
 import {Room, RoomEvent, Track, createLocalAudioTrack} from 'https://esm.sh/livekit-client';
-import ImportedMediaPlayer from 'https://waluigi-servebeer.com/dlc/MediaPlayer/MediaPlayer.js';
+import ImportedMediaPlayer from '/dlc/MediaPlayer/MediaPlayer.js';
 
 var MediaPlayer = window.MediaPlayer ?? new ImportedMediaPlayer();
 var LIVEKIT_URL = 'wss://livekit.waluigi-servebeer.com';
