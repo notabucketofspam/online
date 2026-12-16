@@ -22,6 +22,7 @@ export default defineConfig({
 			fileName: 'livekit-widget',
 			formats: ['es']
 		},
+    sourcemap:true,
 		minify: false,
 		outDir: 'dist',
 		chunkSizeWarningLimit: 8000,
