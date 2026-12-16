@@ -149,7 +149,7 @@ function handle_gmail(item: GatewayItem) {
         const message_li = gen_gmli(message_row);
         const fridge = document.getElementById('the-fridge');
         if (fridge) {
-          fridge.prepend(message_li);
+          fridge.appendChild(message_li);
         } else {
           // paste it onto the bottom of the html doc.
           // i honestly dont care what you do with it at this point.

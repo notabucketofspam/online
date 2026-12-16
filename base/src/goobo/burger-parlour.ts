@@ -69,7 +69,7 @@ export async function populate_fridge(channel_id: number, clearall: boolean = fa
 			} else {
 				// we are appending stuff to the bottom because the user scrolled down.
 				// this requires the last message_id
-				const last_message_li = the_fridge.lastElementChild as HTMLLIElement | null;
+				const last_message_li = the_fridge.firstElementChild as HTMLLIElement | null;
 				if (last_message_li instanceof HTMLLIElement && last_message_li.dataset.messageId) {
 					const last_message_id = Number(last_message_li.dataset.messageId);
 					query_params = `?before=${last_message_id}`;
@@ -84,7 +84,7 @@ export async function populate_fridge(channel_id: number, clearall: boolean = fa
 				// Today, we shall render this data
 				for (const [mid, uid, content] of data) {
 					const ali = generate_messageli(mid, uid, content);
-					the_fridge.appendChild(ali);
+					the_fridge.prepend(ali);
 				}
 			}
 		} else {

@@ -51,7 +51,8 @@ export async function renderVoice(channel_id: number, mount:boolean = true) {
 	try {
 		const the_fridge = document.getElementById('the-fridge') as HTMLUListElement | null;
 		const the_freezer = document.getElementById('the-freezer') as HTMLDivElement | null;
-		if (the_fridge && the_freezer) {
+		const home_of_the_whopper = document.getElementById('home-of-the-whopper') as HTMLDivElement | null;
+		if (the_fridge && the_freezer && home_of_the_whopper) {
 			if (mount) {
 				let info = getMetallikInfo();
 				if (info) {
@@ -72,11 +73,13 @@ export async function renderVoice(channel_id: number, mount:boolean = true) {
 				// actually show it to the customer
 				the_fridge.setAttribute('hidden', '');
 				the_freezer.removeAttribute('hidden');
+				home_of_the_whopper.setAttribute('hidden', '');
 			} else {
 				// this is dealing with teardown
 				//CALL_unmount();
 				the_freezer.setAttribute('hidden', '');
 				the_fridge.removeAttribute('hidden');
+				home_of_the_whopper.removeAttribute('hidden');
 			}
 		} else {
 			// no fridge and/or freezer
