@@ -14,10 +14,10 @@ import { requireCaptcha } from "../malware/captcha.ts";
 
 // Route Handlers
 async function handleAdd(req: Request, res: Response) {
-	const { email, username, password, token } = req.body;
+	const { email, username, password, wsbc_token } = req.body;
 	try {
 		const legalize_spare_drone_parts = await redisClient.get(`noob:${email}`);
-		if (legalize_spare_drone_parts === token) {
+		if (legalize_spare_drone_parts === wsbc_token) {
 			// the token is chill
 
 			const result = await odb.addUser(username, password, email);
@@ -193,11 +193,11 @@ async function handle_ask_for_token(req: Request, res: Response) {
  */
 async function handlePasswordReset(req: Request, res: Response) {
 
-	const { email, password, token } = req.body;
+	const { email, password, wsbc_token } = req.body;
 
 	try {
 		const heslegit = await redisClient.get(`pwrt:${email}`);
-		if (heslegit === token) {
+		if (heslegit === wsbc_token) {
 			// ok, the token looks good
 
 			const update_ok = await odb.updateUserPassword(email, password);
