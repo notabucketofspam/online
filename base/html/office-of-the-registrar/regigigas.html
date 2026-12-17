@@ -56,7 +56,7 @@
 			const response = await fetch('/api/users/add', {
 				method: 'POST',
 				headers: {'Content-Type': 'application/json'},
-				body: JSON.stringify({ email, username, password, wsbc_token, 'cap-response':token })
+				body: JSON.stringify({ email, username, password, wsbc_token, 'cap_response':token })
 			});
 			if (response.ok) {
 				alert_II("Ok cool. You can go log in on the login screen.");

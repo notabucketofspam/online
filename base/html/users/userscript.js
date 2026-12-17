@@ -189,7 +189,7 @@ document.getElementById('api_users_add')?.addEventListener('submit', async funct
 			},
 			body: JSON.stringify({
 				email,
-				'cap-response': capResponse
+				'cap_response': capResponse
 			})
 		});
 
@@ -224,7 +224,7 @@ document.getElementById('api_users_login')?.addEventListener('submit', async fun
 			body: JSON.stringify({
 				email: email,
 				password: password,
-				'cap-response': capResponse
+				'cap_response': capResponse
 			})
 		});
 
@@ -255,7 +255,7 @@ document.getElementById("ask_for_token")?.addEventListener("submit", async funct
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({
 				email: email,
-				'cap-response': capResponse
+				'cap_response': capResponse
 			})
 		});
 		if (response.ok) {

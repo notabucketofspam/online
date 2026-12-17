@@ -42,7 +42,7 @@ export async function handleCaptcha(ev) {
     const res = await fetch('/api/captcha/test', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ 'cap-response': capResponse })
+      body: JSON.stringify({ 'cap_response': capResponse })
     });
 
     const data = await res.json();

@@ -40,7 +40,7 @@ function injectCapScript() {
 
 /**
  * @param {HTMLFormElement} form the HTML form with the cap-widget
- * @returns {string | null} an item that can be sent in the body as 'cap-response'
+ * @returns {string | null} an item that can be sent in the body as 'cap_response'
  */
 function extractCapResponseFromForm(form) {
   /**@type {string | null}*/
