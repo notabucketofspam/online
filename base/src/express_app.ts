@@ -10,6 +10,7 @@ import { createClient } from 'redis';
 import cors from 'cors';
 
 import { SessionData } from 'express-session';
+import { trackMounts } from "./malware/list_routes.ts";
 
 /**her name is Redis*/
 const redisClient = createClient({
@@ -33,7 +34,7 @@ redisClient.on('error', function(err) {
 });
 
 /**the man, the king of only, this is it luigi*/
-const app = express();
+const app = trackMounts(express());
 
 app.set("x-powered-by", false);
 app.set('trust proxy', '127.0.0.1');

@@ -13,6 +13,7 @@ import { rt_cdi } from "./cdi/rt_cdi.ts";
 import { rt_baltimore } from "./dmv/baltimore.ts";
 import { initAnacostia } from "./dmv/anacostia.ts";
 import { rt_captcha } from "./malware/captcha.js";
+import { getExpressRoutes } from "./malware/list_routes.ts";
 
 import http from "node:http";
 import stream from "node:stream";
@@ -60,6 +61,8 @@ async function init() {
 			console.log('\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/');
 			console.log(`listening on ${port}`);
 		});
+
+		// console.log(getExpressRoutes(express_app));
 
 		wsservers.add(initWSS());
 		wsservers.add(initAnacostia());
