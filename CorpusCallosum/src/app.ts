@@ -7,10 +7,10 @@ import {
   extractFromPerl,
   extractPathTags,
   chunkProse
-} from "./extraction.js"; 
+} from "./extraction.js";
 
 let SITE_ROOT = "./";
-if (typeof process.argv[2] === 'string'){
+if (typeof process.argv[2] === 'string') {
   SITE_ROOT = path.normalize(process.argv[2]);
 }
 
@@ -21,9 +21,22 @@ const IGNORE_GLOBS = [
   "**/build/**",
   "**/*.min.js",
   "**/*.min.css",
+  "**/preview.txt",
+  "**/dataset.jsonl",
+  "**/data/**",
 ];
 
-const TEXT_EXTS = new Set([".html", ".htm", ".css", ".js", ".ts", ".pl", ".cgi", ".txt", ".md"]);
+const TEXT_EXTS = new Set([
+  ".html",
+  ".htm",
+  ".css",
+  ".js",
+  ".ts",
+  ".pl",
+  ".cgi",
+  ".txt",
+  ".md"
+]);
 
 async function main() {
   const records: { text: string }[] = [];
@@ -41,11 +54,21 @@ async function main() {
     const raw = await readFile(path.join(entry.parentPath, entry.name), "utf8");
     let extracted = { prose: [] as string[], tags: [] as string[] };
 
-    if (ext === ".html" || ext === ".htm") extracted = extractFromHtml(raw);
-    else if (ext === ".css") extracted = extractFromCss(raw);
-    else if (ext === ".js" || ext === ".ts") extracted = extractFromJsTs(raw);
-    else if (ext === ".pl" || ext === ".cgi") extracted = extractFromPerl(raw);
-    else extracted = { prose: raw.split(/\n{2,}/).map((s) => s.trim()).filter((s) => s.length >= 25), tags: [] };
+    if (ext === ".html" || ext === ".htm")
+      extracted = extractFromHtml(raw);
+    else if (ext === ".css")
+      extracted = extractFromCss(raw);
+    else if (ext === ".js" || ext === ".ts")
+      extracted = extractFromJsTs(raw, entry.name);
+    else if (ext === ".pl" || ext === ".cgi")
+      extracted = extractFromPerl(raw);
+    else
+      extracted = {
+        prose: raw.split(/\n{2,}/)
+          .map((s) => s.trim())
+          .filter((s) => s.length >= 25),
+        tags: []
+      };
 
     if (extracted.prose.length === 0) continue;
 
@@ -57,8 +80,14 @@ async function main() {
     }
   }
 
-  await writeFile("dataset.jsonl", records.map((r) => JSON.stringify(r)).join("\n"), "utf8");
-  await writeFile("preview.txt", records.map((r) => r.text).join("\n\n---\n\n"), "utf8");
+  await writeFile(
+    "data/dataset.jsonl",
+    records.map((r) => JSON.stringify(r)).join("\n"),
+    "utf8");
+  await writeFile(
+    "data/preview.txt",
+    records.map((r) => r.text).join("\n\n---\n\n"),
+    "utf8");
   console.log(`Wrote ${records.length} chunks to dataset.jsonl and preview.txt`);
 }
 

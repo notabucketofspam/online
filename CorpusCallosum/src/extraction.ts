@@ -1,4 +1,5 @@
 import * as cheerio from "cheerio";
+import ts from "@typescript/typescript6";
 
 const GENERIC_WORDS = new Set([
   "index", "main", "style", "styles", "app", "script", "scripts",
@@ -51,9 +52,17 @@ function extractFromHtml(raw: string): { prose: string[]; tags: string[] } {
     if (title && title.split(/\s+/).length >= 3) prose.push(title);
   });
 
+  // extract from inline script tags
+  $("script:not([src])").each((_, el) => {
+    const js = extractFromJsTs($(el).text());
+    prose.push(...js.prose);
+    js.tags.forEach((t) => tags.add(t));
+  });
+
   // Remove non-content elements, then extract visible block text
   $("script, style, noscript, svg, template").remove();
   $("p, h1, h2, h3, h4, h5, h6, li, blockquote, figcaption, pre, td").each((_, el) => {
+    if ($(el).find("p, li, blockquote, pre, td").length > 0) return;
     const text = $(el).text().replace(/\s+/g, " ").trim();
     if (text.length >= 25) prose.push(text);
   });
@@ -68,26 +77,80 @@ function extractFromCss(raw: string): { prose: string[]; tags: string[] } {
 
   const tags = new Set<string>();
   for (const m of raw.matchAll(/[.#]([a-zA-Z_-][a-zA-Z0-9_-]{2,})/g)) {
-    tags.add(humanizeIdentifier(m[1]||''));
+    tags.add(humanizeIdentifier(m[1] || ''));
   }
   return { prose, tags: [...tags] };
 }
 
-function extractFromJsTs(raw: string): { prose: string[]; tags: string[] } {
+
+function extractFromJsTs(raw: string, fileName = "file.ts"): { prose: string[]; tags: string[] } {
+  const sourceFile = ts.createSourceFile(
+    fileName,
+    raw,
+    ts.ScriptTarget.Latest,
+    /* setParentNodes */ false
+  );
+
   const prose: string[] = [];
-  for (const m of raw.matchAll(/\/\*([\s\S]*?)\*\//g)) {
-    const clean = m[1]?.replace(/^\s*\*\s?/gm, "").replace(/\s+/g, " ").trim() || '';
-    if (clean.length >= 20) prose.push(clean);
-  }
-  for (const m of raw.matchAll(/(?<!:)\/\/(.*)$/gm)) {
-    const clean = m[1]?.trim() || '';
-    if (clean.length >= 20) prose.push(clean);
+  const tags = new Set<string>();
+  const seenComments = new Set<string>();
+
+  function collectComments(ranges: ts.CommentRange[] | undefined) {
+    if (!ranges) return;
+    for (const r of ranges) {
+      // Multiple nested AST nodes share the same start/end offsets, so dedupe by range
+      const key = `${r.pos}:${r.end}`;
+      if (seenComments.has(key)) continue;
+      seenComments.add(key);
+
+      const clean = raw
+        .slice(r.pos, r.end)
+        .replace(/^\/\/|^\/\*|\*\/$/g, "")
+        .replace(/^\s*\*\s?/gm, "")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      if (clean.length >= 20) prose.push(clean);
+    }
   }
 
-  const tags = new Set<string>();
-  for (const m of raw.matchAll(/\b(?:function|const|let|var|class)\s+([a-zA-Z_$][a-zA-Z0-9_$]{3,})/g)) {
-    tags.add(humanizeIdentifier(m[1]||''));
+  function visit(node: ts.Node) {
+    // 1. Comments (stored as trivia on AST nodes rather than as nodes themselves)
+    collectComments(ts.getLeadingCommentRanges(raw, node.getFullStart()));
+    collectComments(ts.getTrailingCommentRanges(raw, node.getEnd()));
+
+    // 2. Standard strings & non-interpolated template literals
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
+      const text = node.text.replace(/\s+/g, " ").trim();
+      if (looksLikeProse(text)) prose.push(text);
+    }
+
+    // 3. Interpolated template literals: `head ${expr} middle ${expr} tail`
+    if (ts.isTemplateExpression(node)) {
+      const parts = [node.head.text, ...node.templateSpans.map((s) => s.literal.text)];
+      for (const part of parts) {
+        const text = part.replace(/\s+/g, " ").trim();
+        if (looksLikeProse(text)) prose.push(text);
+      }
+    }
+
+    // 4. Declared function, class, method, and variable names -> topic tags
+    if (
+      (ts.isFunctionDeclaration(node) ||
+        ts.isClassDeclaration(node) ||
+        ts.isMethodDeclaration(node) ||
+        ts.isVariableDeclaration(node)) &&
+      node.name &&
+      ts.isIdentifier(node.name) &&
+      node.name.text.length > 3
+    ) {
+      tags.add(humanizeIdentifier(node.name.text));
+    }
+
+    ts.forEachChild(node, visit);
   }
+
+  visit(sourceFile);
   return { prose, tags: [...tags] };
 }
 
@@ -102,9 +165,15 @@ function extractFromPerl(raw: string): { prose: string[]; tags: string[] } {
 
   // Heredocs (e.g. print <<'HTML'; ... HTML) where CGI prose usually lives
   for (const m of raw.matchAll(/<<['"]?([A-Z_][A-Z0-9_]*)['"]?;?\s*\n([\s\S]*?)\n\1\b/g)) {
-    const inner = extractFromHtml(m[2]||'');
+    const inner = extractFromHtml(m[2] || '');
     prose.push(...inner.prose);
   }
+
+  // Extract strings from the code
+  const justTheStrings = raw
+    .replace(/^\s*#(?!\!)(.*)$/gm, " ")
+    .replace(/<<['"]?([A-Z_][A-Z0-9_]*)['"]?;?\s*\n([\s\S]*?)\n\1\b/g, " ");
+  prose.push(...extractQuotedStrings(justTheStrings, false));
 
   return { prose, tags: [] };
 }
@@ -128,12 +197,52 @@ function chunkProse(blocks: string[], maxWords = 280): string[] {
   if (current.length > 0) chunks.push(current.join("\n\n"));
   return chunks;
 }
+
+/** Filters out import paths, URLs, CSS selectors, and code-like strings */
+function looksLikeProse(s: string): boolean {
+  const clean = s.replace(/\s+/g, " ").trim();
+  if (clean.length < 20) return false;
+
+  const words = clean.split(" ");
+  if (words.length < 4) return false; // needs at least 4 words
+
+  // Reject URLs, file paths, template expressions, or obvious code syntax
+  if (/^(https?:\/\/|\.{0,2}\/|SELECT |INSERT |UPDATE |DELETE )/i.test(clean)) return false;
+  if (/[{}<>]|=>|\$\{/.test(clean)) return false;
+
+  // Must be mostly letters and spaces (filters out regexes, hashes, selectors)
+  const letters = (clean.match(/[a-zA-Z]/g) ?? []).length;
+  return letters / clean.length >= 0.65;
+}
+
+/** Extracts "...", '...', and optionally `...` strings while handling escaped quotes */
+function extractQuotedStrings(codeWithoutComments: string, includeBackticks = false): string[] {
+  const pattern = includeBackticks
+    ? /"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'|`((?:\\.|[^`\\])*)`/g
+    : /"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'/g;
+
+  const results: string[] = [];
+  for (const m of codeWithoutComments.matchAll(pattern)) {
+    const raw = m[1] ?? m[2] ?? m[3] ?? "";
+    const unescaped = raw
+      .replace(/\\n/g, " ")
+      .replace(/\\(['"`\\])/g, "$1")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    if (looksLikeProse(unescaped)) {
+      results.push(unescaped);
+    }
+  }
+  return results;
+}
+
 export {
   extractFromCss,
-	extractFromHtml,
+  extractFromHtml,
   extractFromJsTs,
   extractFromPerl,
-	extractPathTags,
+  extractPathTags,
   chunkProse,
   humanizeIdentifier,
 };

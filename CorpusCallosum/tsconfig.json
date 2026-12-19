@@ -4,6 +4,7 @@
     "outDir": "./dist",
 
     "module": "nodenext",
+    "moduleResolution": "nodenext",
     "target": "esnext",
 
     "lib": ["esnext"],
@@ -14,6 +15,7 @@
 
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
+    "allowSyntheticDefaultImports": true,
 
     "strict": true,
     "jsx": "react-jsx",
