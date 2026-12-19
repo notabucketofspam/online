@@ -10,4 +10,7 @@ IF [%1] == [] (
 
 CALL node . %TARGET_PATH%
 
+CALL WAIT 2
+ECHO OK
+
 ENDLOCAL
