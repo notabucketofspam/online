@@ -17,6 +17,10 @@ export function rui(k: number) {
   return Math.trunc(Math.random() * k);
 }
 
+export function genseed() {
+  return crypto.randomInt(2 ** 48 - 1);
+}
+
 /**
  * generate a very real Microsoft product key
  * @returns 

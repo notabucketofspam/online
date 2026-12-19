@@ -1,9 +1,19 @@
 import path from "node:path";
 import fs from "node:fs";
 import {Buffer} from "node:buffer";
-import { generateMSProductKey, astext_p, astext } from "../util_dump.ts";
+import { generateMSProductKey, astext_p } from "../util_dump.ts";
 
 const use_localhost = fs.existsSync('notkeys/use-localhost.txt');
+
+export async function getGarbageEndpoint(): Promise<string> {
+	let endpoint = '';
+	if (use_localhost) {
+		endpoint = await astext_p(path.join(process.cwd(), 'keys', 'local_garbage'));
+	} else {
+		endpoint = await astext_p(path.join(process.cwd(), 'keys', 'garbage_island'));
+	}
+  return endpoint;
+}
 
 /**
  * this is the function that we use to generate an image with the EVGA FTW GTX 1080
@@ -12,12 +22,7 @@ export async function generateTrash(promptfn: PromptFn):Promise<Buffer|null> {
 	return await new Promise<Buffer|null>(async function(resolve, reject) {
 		/**the buffer that has the final image in it*/
 		let resb: Buffer | null;
-		let endpoint = '';
-		if (use_localhost) {
-			endpoint = await astext_p(path.join(process.cwd(), 'keys', 'local_garbage'));
-		} else {
-			endpoint = await astext_p(path.join(process.cwd(), 'keys', 'garbage_island'));
-		}
+    const endpoint = await getGarbageEndpoint();
 		const client_id = generateMSProductKey();
 	
 		const socket = new WebSocket(`ws://${endpoint}/ws?clientId=${client_id}`);
