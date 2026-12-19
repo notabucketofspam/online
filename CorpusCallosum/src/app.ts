@@ -48,6 +48,7 @@ const IGNORE_GLOBS = [
   "**/junk/eprom/**",
   "**/junk/wiring/**",
   "**/*firmware/lib/**",
+  "**/extern/**",
 ];
 
 const TEXT_EXTS = new Set([
