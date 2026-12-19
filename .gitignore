@@ -364,3 +364,4 @@ FodyWeavers.xsd
 
 package-lock.json
 tsconfig.tsbuildinfo
+**/dist/***
