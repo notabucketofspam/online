@@ -241,27 +241,27 @@ function extractQuotedStrings(codeWithoutComments: string, includeBackticks = fa
   return results;
 }
 
+const JSDOC_TAG_RE =
+  /(?:^|\s)@(?:param|arg|argument|returns?|type|typedef|prop|property|callback|throws|exception|deprecated|see|example|template|extends|implements|memberof|module|namespace|default|readonly|private|public|protected|override|satisfies|async|ts-ignore|ts-expect-error|ts-nocheck)\b[\s\S]*/i;
+
 function cleanComment(raw: string): string | null {
   // Strip decorative ===, ---, ~~~ borders so funny section headers survive
   const clean = raw
-    .replace(/[=~-]{3,}/g, " ")
+    .replace(JSDOC_TAG_RE, "")   // strip JSDoc tags and everything after them
+    .replace(/[=~-]{3,}/g, " ")  // strip decorative === / --- borders
     .replace(/\s+/g, " ")
     .trim();
 
   if (clean.length < 15) return null;
 
-  // Drop JSDoc tags and standalone URLs
-  if (/^@(?:param|returns?|type|typedef|prop|deprecated)\b/i.test(clean)) return null;
+  // Drop standalone URLs and commented-out JS/TS/CSS/HTML
   if (/^https?:\/\/\S+$/.test(clean)) return null;
-
-  // Drop commented-out JS/TS/CSS/HTML
   if (/^(?:const|let|var|function|return|import|export|if|else|for|while|console\.\w+|await)\b/.test(clean)) return null;
-  if (/^<[a-z!/]/i.test(clean)) return null; // commented-out HTML tags
-  if (/[;{}]\s*$/.test(clean)) return null;  // ends with ; { or }
-  if (/\w+\.\w+\s*\(/.test(clean)) return null; // method calls like app.get(...) or setTimeout(...)
-  if (/^[a-z-]+\s*:\s*[^ ]+;?$/i.test(clean)) return null; // CSS properties like background-color:#eeea;
+  if (/^<[a-z!/]/i.test(clean)) return null;
+  if (/[;{}]\s*$/.test(clean)) return null;
+  if (/\w+\.\w+\s*\(/.test(clean)) return null;
+  if (/^[a-z-]+\s*:\s*[^ ]+;?$/i.test(clean)) return null;
 
-  // Require at least 3 words and mostly letters
   const words = clean.split(" ");
   if (words.length < 3) return null;
   const letters = (clean.match(/[a-zA-Z]/g) ?? []).length;
@@ -277,4 +277,6 @@ export {
   extractFromPerl,
   extractPathTags,
   chunkProse,
+  cleanComment,
+  extractQuotedStrings,
 };
