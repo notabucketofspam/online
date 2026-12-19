@@ -270,6 +270,33 @@ function cleanComment(raw: string): string | null {
   return clean;
 }
 
+function extractFromMarkdown(raw: string): { prose: string[]; tags: string[] } {
+  const cleaned = raw
+    // 1. Strip fenced code blocks (```...```) so shell commands/code don't leak in
+    .replace(/```[\s\S]*?```/g, "")
+    // 2. Strip reference-style link definitions: [id]: https://...
+    .replace(/^\s*\[[^\]]+\]:\s*\S+.*$/gm, "")
+    // 3. Images: ![alt](url) -> alt
+    .replace(/!\[([^\]]*)\]\([^)]+\)/g, "$1")
+    // 4. Inline links: [text](url) -> text
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    // 5. Reference links: [text][id] -> text
+    .replace(/\[([^\]]+)\]\[[^\]]*\]/g, "$1")
+    // 6. Autolinks and bare URLs: <https://...> or https://...
+    .replace(/<https?:\/\/[^>]+>/g, "")
+    .replace(/\bhttps?:\/\/\S+/g, "")
+    // 7. Light formatting cleanup (heading hashes, inline backticks, list markers)
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/`([^`]+)`/g, "$1");
+
+  const prose = cleaned
+    .split(/\n{2,}/)
+    .map((s) => s.replace(/\s+/g, " ").trim())
+    .filter((s) => s.length >= 25 && s.includes(" "));
+
+  return { prose, tags: [] };
+}
+
 export {
   extractFromCss,
   extractFromHtml,
@@ -279,4 +306,6 @@ export {
   chunkProse,
   cleanComment,
   extractQuotedStrings,
+  extractFromMarkdown,
+  looksLikeProse,
 };
