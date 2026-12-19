@@ -16,16 +16,18 @@ import {
 
 import {
   chunkProse,
+  shuffler,
 } from "./helpers.js";
 
 import {
   TEXT_EXTS,
   IGNORE_GLOBS,
+  DATA_DIR,
 } from "./LISTS.js";
 
 async function main(SITE_ROOT: string) {
   const records: { text: string }[] = [];
-  await fs.mkdir("./data", { recursive: true });
+  await fs.mkdir(DATA_DIR, { recursive: true });
   const deduper = new Deduplicator(0.8, 12);
   for await (const entry of fs.glob("**/*", {
     cwd: SITE_ROOT,
@@ -69,13 +71,13 @@ async function main(SITE_ROOT: string) {
     }
   }
   const siteRootBasename = path.basename(path.resolve(SITE_ROOT));
-  await fs.mkdir(`./data/${siteRootBasename}`, { recursive: true });
+  await fs.mkdir(`${DATA_DIR}/${siteRootBasename}`, { recursive: true });
   await fs.writeFile(
-    `./data/${siteRootBasename}/dataset.jsonl`,
+    `${DATA_DIR}/${siteRootBasename}/dataset.jsonl`,
     records.map((r) => JSON.stringify(r)).join("\n"),
     "utf8");
   await fs.writeFile(
-    `./data/${siteRootBasename}/preview.txt`,
+    `${DATA_DIR}/${siteRootBasename}/preview.txt`,
     records.map((r) => r.text).join("\n\n---\n\n"),
     "utf8");
   console.log(`${siteRootBasename}:
@@ -85,6 +87,7 @@ async function main(SITE_ROOT: string) {
 }
 
 async function main_II() {
+  await fs.rm(`${DATA_DIR}`, { recursive: true, force: true });
   for (let i = 2; i < process.argv.length; ++i) {
     let some_root = process.argv[i];
     if (typeof some_root === 'string' && some_root.length > 1) {
@@ -92,6 +95,7 @@ async function main_II() {
       await main(SITE_ROOT);
     }
   }
+  await shuffler();
 }
 
 main_II();

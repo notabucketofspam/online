@@ -53,4 +53,10 @@ export const IGNORE_GLOBS = [
   "**/junk/wiring/**",
   "**/*firmware/lib/**",
   "**/extern/**",
+  "**/sitemap.txt",
+  "**/party-og.js",
+  "**/*.component.*",
+  "**/time_notes.txt",
 ];
+
+export const DATA_DIR = "./data";

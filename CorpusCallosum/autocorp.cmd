@@ -10,3 +10,4 @@ for /f "usebackq delims=" %%L in ("list_input.txt") do (
 
 CALL node . %args%
 ECHO OK
+CALL WAIT 2

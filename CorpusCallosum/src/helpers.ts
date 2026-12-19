@@ -1,5 +1,11 @@
+import fs from "node:fs/promises";
+
+import {
+  Deduplicator,
+} from "./dedupe.js";
 import {
   JSDOC_TAG_RE,
+  DATA_DIR,
 } from "./LISTS.js";
 
 /** Filters out import paths, URLs, CSS selectors, and code-like strings */
@@ -72,4 +78,36 @@ export function humanizeIdentifier(raw: string): string {
     .replace(/[-_/.]+/g, " ")
     .toLowerCase()
     .trim();
+}
+
+export async function shuffler() {
+  const deduper = new Deduplicator(0.8, 12);
+  const dedupedLines: string[] = [];
+
+  for await (const file of fs.glob("**/dataset.jsonl", { cwd: DATA_DIR })) {
+    const raw = await fs.readFile(`${DATA_DIR}/${file}`, "utf8");
+
+    for (const line of raw.split("\n")) {
+      if (!line.trim()) continue;
+
+      const { text } = JSON.parse(line) as { text: string };
+      const [header, ...paragraphs] = text.split(/\r?\n\r?\n/);
+
+      const kept = deduper.filter(paragraphs);
+      if (kept.length === 0) continue;
+
+      dedupedLines.push(JSON.stringify({ text: `${header}\n\n${kept.join("\n\n")}` }));
+    }
+  }
+
+  // Fisher-Yates shuffle
+  for (let i = dedupedLines.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [dedupedLines[i], dedupedLines[j]] = [dedupedLines[j]!, dedupedLines[i]!];
+  }
+
+  await fs.writeFile(`${DATA_DIR}/combined.jsonl`, dedupedLines.join("\n"), "utf8");
+  console.log(
+    `Wrote ${dedupedLines.length} chunks (dropped ${deduper.droppedExact} exact, ${deduper.droppedNear} near-duplicate blocks)`
+  );
 }
