@@ -221,7 +221,7 @@ function extractFromMarkdown(raw: string): { prose: string[]; tags: string[] } {
 
   const prose = cleaned
     .split(/\n{2,}/)
-    .map((s) => s.replace(/\s+/g, " ").trim())
+    .map((s) => s.replace(/\t/g, "").replace(/^\s*/, "").replace(/ +/g, " ").trim())
     .filter((s) => s.length >= 25 && s.includes(" "));
 
   return { prose, tags: [] };
