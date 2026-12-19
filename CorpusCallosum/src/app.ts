@@ -1,4 +1,4 @@
-import { glob, readFile, writeFile } from "node:fs/promises";
+import fs from "node:fs/promises";
 import path from "node:path";
 import {
   extractFromHtml,
@@ -40,8 +40,9 @@ const TEXT_EXTS = new Set([
 
 async function main() {
   const records: { text: string }[] = [];
+  await fs.mkdir("./data", { recursive: true });
 
-  for await (const entry of glob("**/*", {
+  for await (const entry of fs.glob("**/*", {
     cwd: SITE_ROOT,
     exclude: IGNORE_GLOBS,
     withFileTypes: true,
@@ -51,7 +52,7 @@ async function main() {
     const ext = path.extname(entry.name).toLowerCase();
     if (!TEXT_EXTS.has(ext)) continue;
 
-    const raw = await readFile(path.join(entry.parentPath, entry.name), "utf8");
+    const raw = await fs.readFile(path.join(entry.parentPath, entry.name), "utf8");
     let extracted = { prose: [] as string[], tags: [] as string[] };
 
     if (ext === ".html" || ext === ".htm")
@@ -80,12 +81,12 @@ async function main() {
     }
   }
 
-  await writeFile(
-    "data/dataset.jsonl",
+  await fs.writeFile(
+    "./data/dataset.jsonl",
     records.map((r) => JSON.stringify(r)).join("\n"),
     "utf8");
-  await writeFile(
-    "data/preview.txt",
+  await fs.writeFile(
+    "./data/preview.txt",
     records.map((r) => r.text).join("\n\n---\n\n"),
     "utf8");
   console.log(`Wrote ${records.length} chunks to dataset.jsonl and preview.txt`);
