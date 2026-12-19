@@ -32,7 +32,7 @@ function extractFromHtml(raw: string): { prose: string[]; tags: string[] } {
   const walkComments = (nodes: any[]) => {
     for (const node of nodes) {
       if (node.type === "comment" && node.data?.trim()) {
-        prose.push(node.data.trim());
+        prose.push(cleanComment(node.data.trim()) || "");
       }
       if (node.children) walkComments(node.children);
     }

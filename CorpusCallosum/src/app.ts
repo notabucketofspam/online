@@ -1,5 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+
+import { Deduplicator } from "./dedupe.js";
+
 import {
   extractFromHtml,
   extractFromCss,
@@ -10,14 +13,14 @@ import {
 } from "./extraction.js";
 
 let SITE_ROOT = "./";
-if (typeof process.argv[2] === 'string') {
-  SITE_ROOT = path.normalize(process.argv[2]);
-}
 
 const IGNORE_GLOBS = [
   "**/node_modules/**",
   "**/.git/**",
+  "**/.vs/**",
+  "**/assets/**",
   "**/dist/**",
+  "**/distsc/**",
   "**/build/**",
   "**/obj/**",
   "**/CorpusCallosum/**",
@@ -28,9 +31,23 @@ const IGNORE_GLOBS = [
   "**/dataset.jsonl",
   "**/*.min.js",
   "**/*.min.css",
+  "**/*.json",
   "**/preview.txt",
   "**/dataset.jsonl",
   "**/data/**",
+  "**/keys/**",
+  "**/notkeys/**",
+  "**/transcripts/**",
+  "**/parakeet_model/**",
+  "**/.vscode/**",
+  "**/opodes/**",
+  "**/LICENSE.txt",
+  "**/CMakeLists.txt",
+  "**/zapper/src/all-in-one.ts",
+  "**/bank*.txt",
+  "**/junk/eprom/**",
+  "**/junk/wiring/**",
+  "**/*firmware/lib/**",
 ];
 
 const TEXT_EXTS = new Set([
@@ -42,13 +59,14 @@ const TEXT_EXTS = new Set([
   ".pl",
   ".cgi",
   ".txt",
-  ".md"
+  ".md",
+  // ".sh",
 ]);
 
 async function main() {
   const records: { text: string }[] = [];
   await fs.mkdir("./data", { recursive: true });
-
+  const deduper = new Deduplicator(0.8, 12);
   for await (const entry of fs.glob("**/*", {
     cwd: SITE_ROOT,
     exclude: IGNORE_GLOBS,
@@ -78,6 +96,7 @@ async function main() {
         tags: []
       };
 
+    extracted.prose = deduper.filter(extracted.prose);
     if (extracted.prose.length === 0) continue;
 
     const allTags = [...new Set([...extractPathTags(relPath), ...extracted.tags])].slice(0, 12);
@@ -87,17 +106,29 @@ async function main() {
       records.push({ text: `${header}\n\n${chunk}` });
     }
   }
-
+  const siteRootBasename = path.basename(path.resolve(SITE_ROOT));
+  await fs.mkdir(`./data/${siteRootBasename}`, { recursive: true });
   await fs.writeFile(
-    "./data/dataset.jsonl",
+    `./data/${siteRootBasename}/dataset.jsonl`,
     records.map((r) => JSON.stringify(r)).join("\n"),
     "utf8");
   await fs.writeFile(
-    "./data/preview.txt",
+    `./data/${siteRootBasename}/preview.txt`,
     records.map((r) => r.text).join("\n\n---\n\n"),
     "utf8");
-  console.log(`Wrote ${records.length} chunks to dataset.jsonl and preview.txt`);
+  console.log(`${siteRootBasename}:
+  Wrote ${records.length} chunks
+  dropped ${deduper.droppedExact} exact duplicate blocks
+  dropped ${deduper.droppedNear} near-duplicate blocks`);
 }
-
-main();
+async function main_II() {
+  for (let i = 2; i < process.argv.length; ++i) {
+    let some_root = process.argv[i];
+    if (typeof some_root === 'string' && some_root.length > 1) {
+      SITE_ROOT = path.normalize(some_root);
+      await main();
+    }
+  }
+}
+main_II();
 
