@@ -73,7 +73,10 @@ function extractFromHtml(raw: string): { prose: string[]; tags: string[] } {
 function extractFromCss(raw: string): { prose: string[]; tags: string[] } {
   const prose = [...raw.matchAll(/\/\*([\s\S]*?)\*\//g)]
     .map((m) => m[1]?.replace(/\s+/g, " ").trim() || '')
-    .filter((c) => c.length >= 20);
+    .filter((c) => {
+      const filtered = cleanComment(c);
+      if (filtered) return true;
+    });
 
   const tags = new Set<string>();
   for (const m of raw.matchAll(/[.#]([a-zA-Z_-][a-zA-Z0-9_-]{2,})/g)) {
@@ -81,7 +84,6 @@ function extractFromCss(raw: string): { prose: string[]; tags: string[] } {
   }
   return { prose, tags: [...tags] };
 }
-
 
 function extractFromJsTs(raw: string, fileName = "file.ts"): { prose: string[]; tags: string[] } {
   const sourceFile = ts.createSourceFile(
@@ -110,7 +112,8 @@ function extractFromJsTs(raw: string, fileName = "file.ts"): { prose: string[]; 
         .replace(/\s+/g, " ")
         .trim();
 
-      if (clean.length >= 20) prose.push(clean);
+      const filtered = cleanComment(clean);
+      if (filtered) prose.push(filtered);
     }
   }
 
@@ -160,7 +163,8 @@ function extractFromPerl(raw: string): { prose: string[]; tags: string[] } {
   // # comments (skip shebangs and short inline notes)
   for (const m of raw.matchAll(/^\s*#(?!\!)(.*)$/gm)) {
     const clean = m[1]?.trim() || '';
-    if (clean.length >= 20) prose.push(clean);
+    const filtered = cleanComment(clean);
+    if (filtered) prose.push(filtered);
   }
 
   // Heredocs (e.g. print <<'HTML'; ... HTML) where CGI prose usually lives
@@ -237,6 +241,35 @@ function extractQuotedStrings(codeWithoutComments: string, includeBackticks = fa
   return results;
 }
 
+function cleanComment(raw: string): string | null {
+  // Strip decorative ===, ---, ~~~ borders so funny section headers survive
+  const clean = raw
+    .replace(/[=~-]{3,}/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (clean.length < 15) return null;
+
+  // Drop JSDoc tags and standalone URLs
+  if (/^@(?:param|returns?|type|typedef|prop|deprecated)\b/i.test(clean)) return null;
+  if (/^https?:\/\/\S+$/.test(clean)) return null;
+
+  // Drop commented-out JS/TS/CSS/HTML
+  if (/^(?:const|let|var|function|return|import|export|if|else|for|while|console\.\w+|await)\b/.test(clean)) return null;
+  if (/^<[a-z!/]/i.test(clean)) return null; // commented-out HTML tags
+  if (/[;{}]\s*$/.test(clean)) return null;  // ends with ; { or }
+  if (/\w+\.\w+\s*\(/.test(clean)) return null; // method calls like app.get(...) or setTimeout(...)
+  if (/^[a-z-]+\s*:\s*[^ ]+;?$/i.test(clean)) return null; // CSS properties like background-color:#eeea;
+
+  // Require at least 3 words and mostly letters
+  const words = clean.split(" ");
+  if (words.length < 3) return null;
+  const letters = (clean.match(/[a-zA-Z]/g) ?? []).length;
+  if (letters / clean.length < 0.6) return null;
+
+  return clean;
+}
+
 export {
   extractFromCss,
   extractFromHtml,
@@ -244,5 +277,4 @@ export {
   extractFromPerl,
   extractPathTags,
   chunkProse,
-  humanizeIdentifier,
 };

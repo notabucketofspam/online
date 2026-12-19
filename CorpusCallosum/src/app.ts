@@ -19,6 +19,13 @@ const IGNORE_GLOBS = [
   "**/.git/**",
   "**/dist/**",
   "**/build/**",
+  "**/obj/**",
+  "**/CorpusCallosum/**",
+  "**/opm-data/**",
+  "**/x64/**",
+  "**/rsync-include.txt",
+  "**/preview.txt",
+  "**/dataset.jsonl",
   "**/*.min.js",
   "**/*.min.css",
   "**/preview.txt",
@@ -67,7 +74,7 @@ async function main() {
       extracted = {
         prose: raw.split(/\n{2,}/)
           .map((s) => s.trim())
-          .filter((s) => s.length >= 25),
+          .filter((s) => s.length >= 25 && s.includes(" ")),
         tags: []
       };
 
