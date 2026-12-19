@@ -1,7 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-import { Deduplicator } from "./dedupe.js";
+import {
+  Deduplicator,
+} from "./dedupe.js";
 
 import {
   extractFromHtml,
@@ -9,62 +11,19 @@ import {
   extractFromJsTs,
   extractFromPerl,
   extractPathTags,
-  chunkProse
+  extractFromMarkdown,
 } from "./extraction.js";
 
-let SITE_ROOT = "./";
+import {
+  chunkProse,
+} from "./helpers.js";
 
-const IGNORE_GLOBS = [
-  "**/node_modules/**",
-  "**/.git/**",
-  "**/.vs/**",
-  "**/assets/**",
-  "**/dist/**",
-  "**/distsc/**",
-  "**/build/**",
-  "**/obj/**",
-  "**/CorpusCallosum/**",
-  "**/opm-data/**",
-  "**/x64/**",
-  "**/rsync-include.txt",
-  "**/preview.txt",
-  "**/dataset.jsonl",
-  "**/*.min.js",
-  "**/*.min.css",
-  "**/*.json",
-  "**/preview.txt",
-  "**/dataset.jsonl",
-  "**/data/**",
-  "**/keys/**",
-  "**/notkeys/**",
-  "**/transcripts/**",
-  "**/parakeet_model/**",
-  "**/.vscode/**",
-  "**/opodes/**",
-  "**/LICENSE.txt",
-  "**/CMakeLists.txt",
-  "**/zapper/src/all-in-one.ts",
-  "**/bank*.txt",
-  "**/junk/eprom/**",
-  "**/junk/wiring/**",
-  "**/*firmware/lib/**",
-  "**/extern/**",
-];
+import {
+  TEXT_EXTS,
+  IGNORE_GLOBS,
+} from "./LISTS.js";
 
-const TEXT_EXTS = new Set([
-  ".html",
-  ".htm",
-  ".css",
-  ".js",
-  ".ts",
-  ".pl",
-  ".cgi",
-  ".txt",
-  ".md",
-  // ".sh",
-]);
-
-async function main() {
+async function main(SITE_ROOT: string) {
   const records: { text: string }[] = [];
   await fs.mkdir("./data", { recursive: true });
   const deduper = new Deduplicator(0.8, 12);
@@ -89,6 +48,8 @@ async function main() {
       extracted = extractFromJsTs(raw, entry.name);
     else if (ext === ".pl" || ext === ".cgi")
       extracted = extractFromPerl(raw);
+    else if (ext === ".md")
+      extracted = extractFromMarkdown(raw);
     else
       extracted = {
         prose: raw.split(/\n{2,}/)
@@ -122,14 +83,15 @@ async function main() {
   dropped ${deduper.droppedExact} exact duplicate blocks
   dropped ${deduper.droppedNear} near-duplicate blocks`);
 }
+
 async function main_II() {
   for (let i = 2; i < process.argv.length; ++i) {
     let some_root = process.argv[i];
     if (typeof some_root === 'string' && some_root.length > 1) {
-      SITE_ROOT = path.normalize(some_root);
-      await main();
+      const SITE_ROOT = path.normalize(some_root);
+      await main(SITE_ROOT);
     }
   }
 }
-main_II();
 
+main_II();
