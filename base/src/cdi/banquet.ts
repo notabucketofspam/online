@@ -11,7 +11,6 @@ import {
   type PromptFn,
   type CauldronFn,
 } from "./garbage_island.ts";
-import { withRedisLock } from "./redis-mutex.ts";
 
 const contentpath = path.join(os.tmpdir(), "wsbc_banquet");
 
