@@ -48,5 +48,9 @@ router.use("/goobo", express.static(msdir("dist","goobo"), {
 }));
 router.use("/online/captcha", express.static(msdir("html", "captcha")));
 router.use("/online/registrar", express.static(msdir("html", "office-of-the-registrar")));
+router.use("/online/quake", express.static(msdir("html", "quake"), {
+	index: "mode.html",
+	fallthrough: true
+}));
 
 export {router as rt_legacy};
