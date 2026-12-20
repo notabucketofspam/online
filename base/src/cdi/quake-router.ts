@@ -13,7 +13,7 @@ const LOCK_KEY = "quake:lock";
 const COOLDOWN_KEY = "quake:cooldown";
 
 const MAX_POSTS = 1000;
-const LOCK_TTL_SEC = 180;
+const LOCK_TTL_SEC = 60;
 const COOLDOWN_SEC = 5;
 
 export interface QuakePost {
@@ -68,7 +68,7 @@ async function generateIntoBuffer(count = 1): Promise<QuakePost | null> {
 async function maybeTrickleGenerate() {
   const onCooldown = await redisClient.exists(COOLDOWN_KEY);
   if (!onCooldown) {
-    void withLock(generateIntoBuffer, LOCK_KEY, LOCK_TTL_SEC, [5]);
+    void withLock(generateIntoBuffer, LOCK_KEY, LOCK_TTL_SEC, [1]);
   }
 }
 

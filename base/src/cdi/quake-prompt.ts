@@ -23,7 +23,7 @@ function slugify(s: string): string {
 
 export function quakePrompt(): string {
   let prefix = rember(pool_paths);
-  if (gamble(2)) {
+  if (gamble(1)) {
     prefix = `/html/page/${slugify(pickFresh(pool_topics))}`;
   }
 
@@ -37,7 +37,7 @@ export function quakePrompt(): string {
   ];
 
   const ext = prefix === "/cgi-bin" ? ".pl" : ".html";
-  const slug = slugify(`${rember(topics)}`);
+  const slug = slugify(`${pickFresh(pool_topics)}`);
 
   return `Page: ${prefix}/${slug}${ext} | Topics: ${topics.join(", ")}`;
 }
