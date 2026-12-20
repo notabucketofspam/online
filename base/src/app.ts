@@ -14,6 +14,7 @@ import { rt_baltimore } from "./dmv/baltimore.ts";
 import { initAnacostia } from "./dmv/anacostia.ts";
 import { rt_captcha } from "./malware/captcha.js";
 import { getExpressRoutes } from "./malware/list_routes.ts";
+import { init_poolrooms } from "./cdi/poolrooms.ts";
 
 import http from "node:http";
 import stream from "node:stream";
@@ -52,6 +53,7 @@ async function init() {
 			walletLocation: "./Wallet_ValuedCustomer/",
 			walletPassword: astext("keys/wallet_pass")
 		});
+		await init_poolrooms();
 
 		// Set the database connection pool in the db module
 		setPool(pool);
