@@ -102,6 +102,8 @@ export async function init_poolrooms() {
   // add them to the exported pools
   pool_topics.push(...filtered_topics);
   pool_paths.push(...filtered_paths);
+
+  // console.log(`init_poolrooms: loaded ${pool_topics.length} topics and ${pool_paths.length} paths`);
 }
 
 export {
