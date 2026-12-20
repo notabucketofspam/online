@@ -6,6 +6,7 @@ import {
 import {
   JSDOC_TAG_RE,
   DATA_DIR,
+  PRINT_OUTPUT,
 } from "./LISTS.js";
 
 /** Filters out import paths, URLs, CSS selectors, and code-like strings */
@@ -107,6 +108,7 @@ export async function shuffler() {
   }
 
   await fs.writeFile(`${DATA_DIR}/combined.jsonl`, dedupedLines.join("\n"), "utf8");
+  if (PRINT_OUTPUT)
   console.log(
     `Wrote ${dedupedLines.length} chunks (dropped ${deduper.droppedExact} exact, ${deduper.droppedNear} near-duplicate blocks)`
   );

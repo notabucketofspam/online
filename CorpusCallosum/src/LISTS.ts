@@ -60,3 +60,4 @@ export const IGNORE_GLOBS = [
 ];
 
 export const DATA_DIR = "./data";
+export const PRINT_OUTPUT = false;

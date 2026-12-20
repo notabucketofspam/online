@@ -23,6 +23,7 @@ import {
   TEXT_EXTS,
   IGNORE_GLOBS,
   DATA_DIR,
+  PRINT_OUTPUT,
 } from "./LISTS.js";
 
 async function main(SITE_ROOT: string) {
@@ -80,6 +81,7 @@ async function main(SITE_ROOT: string) {
     `${DATA_DIR}/${siteRootBasename}/preview.txt`,
     records.map((r) => r.text).join("\n\n---\n\n"),
     "utf8");
+  if (PRINT_OUTPUT)
   console.log(`${siteRootBasename}:
   Wrote ${records.length} chunks
   dropped ${deduper.droppedExact} exact duplicate blocks

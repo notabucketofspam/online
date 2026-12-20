@@ -13,6 +13,12 @@ CALL #push
 ECHO.
 CD ..
 
+ECHO Pushing CorpusCallosum...
+cd CorpusCallosum
+CALL push
+ECHO.
+CD ..
+
 ECHO Pushing base...
 CD base
 CALL #push
