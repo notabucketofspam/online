@@ -21,6 +21,18 @@ export function genseed() {
   return crypto.randomInt(2 ** 48 - 1);
 }
 
+export function gamble(p: number, q?: number) {
+  let r = false;
+  if (typeof q === "number") {
+    r = Math.random() < (p / q);
+  } else if (p > 0 && p < 1) {
+    r = Math.random() < p;
+  } else {
+    r = rui(p) === 0;
+  }
+  return r;
+}
+
 /**
  * generate a very real Microsoft product key
  * @returns 

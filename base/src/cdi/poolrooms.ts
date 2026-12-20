@@ -12,6 +12,37 @@ function somefilter(arr: Set<string>): string[] {
   return [...arr].filter((t) => t.length > 2);
 }
 
+// some of the junk that gemini came up with. it's okay i guess.
+const PATH_PREFIXES = [
+  "/html/page/reviews",
+  "/html/page/legal",
+  "/html/page/food-time",
+  "/html/page/intel",
+  "/html/page/meat-substrate",
+  "/html/page/personality-exam",
+  "/html/page/bargain-bin",
+  "/html/page/newsletter",
+  "/cgi-bin",
+];
+
+const TOPIC_POOLS = {
+  lore: [
+    "waluigi", "steak zone", "new coal", "copium", "banquet", "wolf jerkey",
+    "cowtools", "bar stool committee", "lizard time", "cookizza", "goobo",
+    "punch", "sloppo", "pumpkin soup", "backrooms",
+  ],
+  tech: [
+    "xeon", "lga 2069", "14nm", "udp", "redis", "windows xp", "ffmpeg",
+    "gtx 1080", "printer", "bios", "firmware", "ipv6", "hdmi", "ethernet",
+    "captcha", "localstorage", "socket",
+  ],
+  mundane: [
+    "lawsuit", "walmart", "tax audit", "parking lot", "microwave", "hoa",
+    "plumbing", "drywall", "commute", "coupon", "rebate", "warranty",
+    "breakfast", "dentist", "furniture", "insurance", "osha", "recall",
+  ],
+};
+
 export async function init_poolrooms() {
   const __pool_topics = new Set<string>();
   const __pool_paths = new Set<string>();
@@ -52,9 +83,23 @@ export async function init_poolrooms() {
   } catch (err) {
     // this shouldnt even happen tbh
   }
+
+  // load some of the things in the top of this file that gemini came up with
+  try {
+    for (const p of PATH_PREFIXES)
+      __pool_paths.add(miniature(p));
+    const mixed_topics = [...TOPIC_POOLS.lore, ...TOPIC_POOLS.tech, ...TOPIC_POOLS.mundane];
+    for (const t of mixed_topics)
+      __pool_topics.add(miniature(t));
+  } catch (err) {
+    // this also shouldnt happen
+  }
+
+  // filter those pools
   const filtered_topics = somefilter(__pool_topics);
   const filtered_paths = somefilter(__pool_paths);
 
+  // add them to the exported pools
   pool_topics.push(...filtered_topics);
   pool_paths.push(...filtered_paths);
 }
