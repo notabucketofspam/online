@@ -58,7 +58,10 @@ async function loadNextBatch() {
   sentinelEl.textContent = "Loading...";
 
   try {
-    const res = await fetch(`${API_URL}?offset=${offset}&limit=${PAGE_SIZE}`);
+    const res = await fetch(`${API_URL}?offset=${offset}&limit=${PAGE_SIZE}`, {
+      method: "GET",
+      cache: "no-store",
+    });
     const data = await res.json();
 
     // Cold start: backend is generating the first post, retry shortly
