@@ -10,9 +10,9 @@ const FEED_KEY = "quake:feed";
 const LOCK_KEY = "quake:lock";
 const COOLDOWN_KEY = "quake:cooldown";
 
-const MAX_POSTS = 100;
+const MAX_POSTS = 1000;
 const LOCK_TTL_SEC = 180;
-const COOLDOWN_SEC = 45;
+const COOLDOWN_SEC = 5;
 
 // Atomic unlock: only delete the lock if we still own the token
 const UNLOCK_LUA = `

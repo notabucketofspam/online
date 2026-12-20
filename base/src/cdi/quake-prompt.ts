@@ -67,7 +67,7 @@ export function quakePrompt(): string {
   }
 
   const ext = prefix === "/cgi-bin" ? ".pl" : ".html";
-  const slug = slugify(`${topics[0]}-${topics[1]}`);
+  const slug = slugify(`${topics[0]}-${topics[2]}`);
 
   return `Page: ${prefix}/${slug}${ext} | Topics: ${topics.join(", ")}`;
 }

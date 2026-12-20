@@ -3,13 +3,24 @@ import { genseed } from "../util_dump.ts";
 import { getGarbageEndpoint } from "./garbage_island.ts";
 
 /** Drops an incomplete final paragraph if generation hit max_tokens mid-sentence */
-export function cleanGeneratedPost(raw: string): string {
+export function cleanGeneratedPost(raw: string): string | null {
   const paragraphs = raw.trim().split(/\n{2,}/);
-  if (paragraphs.length > 1) {
-    const last = paragraphs[paragraphs.length - 1]!;
-    if (!/[.!?)"']$/.test(last)) paragraphs.pop();
+
+  // Drop incomplete trailing paragraph if it hit max_tokens mid-sentence
+  if (paragraphs.length > 1 && !/[.!?)"']$/.test(paragraphs.at(-1)!)) {
+    paragraphs.pop();
   }
-  return paragraphs.join("\n\n").trim();
+
+  // Drop dangling lead-in lines like "It includes:" or "Follow these steps:"
+  while (paragraphs.length > 0 && /:$/.test(paragraphs.at(-1)!)) {
+    paragraphs.pop();
+  }
+
+  const cleaned = paragraphs.join("\n\n").trim();
+
+  // Reject 1-line stubs (tweak up/down to taste)
+  if (cleaned.length < 27) return null;
+  return cleaned;
 }
 
 interface ComfyTextOptions {
@@ -23,7 +34,7 @@ interface ComfyTextOptions {
 export async function runComfyText(
   prompt: string,
   options: ComfyTextOptions
-): Promise<string> {
+): Promise<string | null> {
   const { releaseAfter = true, timeoutMs = 120_000 } = options;
   const workflow = options.workflow;
   const GENERATE_NODE_ID = options.GENERATE_NODE_ID;
@@ -31,7 +42,7 @@ export async function runComfyText(
   const COMFY_HOST = await getGarbageEndpoint();
 
   workflow[GENERATE_NODE_ID].inputs.prompt = prompt;
-  workflow[GENERATE_NODE_ID].inputs.seed = genseed();
+  workflow[GENERATE_NODE_ID].inputs.seed = crypto.randomInt(1, 2_147_483_647);
   workflow[GENERATE_NODE_ID].inputs.release_after_generation = releaseAfter;
 
   const clientId = crypto.randomUUID();
