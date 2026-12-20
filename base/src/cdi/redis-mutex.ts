@@ -16,15 +16,16 @@ export type ContentFn<T> = (...x: any[]) => Promise<T | null>;
  * @param content_fn a function that takes a long time to run
  * @param lockname the name of the lock
  * @param ttl how many seconds until this guy dies
+ * @param cfn_args arguments to pass to the content function
  * @returns the content, or maybe null
  */
-export async function withLock<T>(content_fn: ContentFn<T>, lockname: string, ttl: number = 200): Promise<T | null> {
+export async function withLock<T>(content_fn: ContentFn<T>, lockname: string, ttl: number = 200, cfn_args: any[] = []): Promise<T | null> {
   let content: T | null = null;
   const token = crypto.randomUUID();
   const ok = await redisClient.set(lockname, token, { condition: 'NX', EX: ttl });
 
   if (ok === "OK") try {
-    content = await content_fn();
+    content = await content_fn(...cfn_args);
   } finally {
     await redisClient.eval(UNLOCK_LUA, { keys: [lockname], arguments: [token] })
       .catch((err) => {
