@@ -121,7 +121,7 @@ function deinit_feed() {
 }
 document.addEventListener('spam', function (ev) {
   const HERE_URL = '/online/quake';
-  if (window.location.pathname.includes(HERE_URL) || ev.detail.includes(HERE_URL)) {
+  if (window.location.pathname.includes(HERE_URL) || ev?.detail?.url?.includes(HERE_URL)) {
     init_feed();
   } else {
     deinit_feed();
