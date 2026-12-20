@@ -14,7 +14,7 @@ const COOLDOWN_KEY = "quake:cooldown";
 
 const MAX_POSTS = 1000;
 const LOCK_TTL_SEC = 60;
-const COOLDOWN_SEC = 5;
+const COOLDOWN_SEC = 1;
 
 export interface QuakePost {
   id: string;
