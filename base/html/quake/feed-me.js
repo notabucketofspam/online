@@ -98,10 +98,11 @@ function deinit_feed() {
   observer.disconnect();
 }
 document.addEventListener('spam', function (ev) {
-  const HERE_URL = '/online/quake/mode.html';
-  if (window.location.pathname === HERE_URL || ev.detail === HERE_URL) {
+  const HERE_URL = '/online/quake';
+  if (window.location.pathname.includes(HERE_URL) || ev.detail.includes(HERE_URL)) {
     init_feed();
   } else {
     deinit_feed();
   }
 });
+init_feed();
