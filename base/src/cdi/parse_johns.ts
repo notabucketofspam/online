@@ -39,7 +39,7 @@ export async function loadTopicsFromModule(
     }
     return [...topics];
   } catch (err) {
-    console.warn(`[prompt-forge] couldn't load ${jsPath}:`, (err as Error).message);
+    console.warn(`[parse_johns] couldn't load ${jsPath}:`, (err as Error).message);
     return [];
   }
 }
