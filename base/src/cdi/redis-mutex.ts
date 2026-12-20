@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import type { RedisClientType } from "redis";
+import { redisClient } from "../express_app.ts";
 
 const UNLOCK_LUA = `
   if redis.call("GET", KEYS[1]) == ARGV[1] then
@@ -9,33 +9,27 @@ const UNLOCK_LUA = `
   end
 `;
 
-export type LockResult<T> =
-  | { acquired: true; value: T }
-  | { acquired: false };
+export type ContentFn<T> = (...x: any[]) => Promise<T | null>;
 
 /**
- * Runs `fn` exclusively under `lockKey`.
- * If another caller already holds the lock, returns `{ acquired: false }` immediately.
+ * Create a lock before running content_fn, release once we have content.
+ * @param content_fn a function that takes a long time to run
+ * @param lockname the name of the lock
+ * @param ttl how many seconds until this guy dies
+ * @returns the content, or maybe null
  */
-export async function withRedisLock<T>(
-  redis: RedisClientType,
-  lockKey: string,
-  ttlSeconds: number,
-  fn: () => Promise<T>
-): Promise<LockResult<T>> {
+export async function withLock<T>(content_fn: ContentFn<T>, lockname: string, ttl: number = 200): Promise<T | null> {
+  let content: T | null = null;
   const token = crypto.randomUUID();
-  const ok = await redis.set(lockKey, token, { NX: true, EX: ttlSeconds });
+  const ok = await redisClient.set(lockname, token, { condition: 'NX', EX: ttl });
 
-  if (ok !== "OK") {
-    return { acquired: false };
-  }
-
-  try {
-    const value = await fn();
-    return { acquired: true, value };
+  if (ok === "OK") try {
+    content = await content_fn();
   } finally {
-    await redis.eval(UNLOCK_LUA, { keys: [lockKey], arguments: [token] }).catch((err) => {
-      console.error(`[redis-mutex] failed to release ${lockKey}:`, err);
-    });
+    await redisClient.eval(UNLOCK_LUA, { keys: [lockname], arguments: [token] })
+      .catch((err) => {
+        console.error(`[redis-mutex] failed to release ${lockname}:`, err);
+      });
   }
+  return content;
 }

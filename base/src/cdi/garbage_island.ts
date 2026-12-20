@@ -2,6 +2,7 @@ import path from "node:path";
 import fs from "node:fs";
 import {Buffer} from "node:buffer";
 import { generateMSProductKey, astext_p } from "../util_dump.ts";
+import { withLock } from "./redis-mutex.ts";
 
 const use_localhost = fs.existsSync('notkeys/use-localhost.txt');
 
@@ -143,7 +144,7 @@ export async function getWhatsOnDeck(cauldron: CauldronFn, fname: string, fresh:
 			} else {
 				// we have neither of them
 				// generate at least one new guy. we have to wait this time.
-				const aBrandNewMan = await cauldron();
+				const aBrandNewMan = await withLock(cauldron, fname);
 				if (aBrandNewMan) {
 					content = aBrandNewMan;
 				} else {
@@ -176,7 +177,7 @@ export async function getWhatsOnDeck(cauldron: CauldronFn, fname: string, fresh:
  */
 async function manMeaSand(cauldron: CauldronFn, fname: string): Promise<void> {
 	try {
-		const buf = await cauldron();
+		const buf = await withLock(cauldron, fname);
 		if (buf) {
 			await fs.promises.writeFile(fname, buf);
 		} else {
