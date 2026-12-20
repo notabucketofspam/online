@@ -4,6 +4,18 @@ const PAGE_SIZE = 10;
 let offset = 0;
 let isLoading = false;
 
+/**
+ * @typedef QuakePost
+ * @prop {string} id
+ * @prop {string} promptHeader
+ * @prop {string} text
+ * @prop {number} createdAt
+ */
+
+/**
+ * @param {QuakePost} post
+ * @returns {HTMLArticleElement}
+ */
 function renderPost(post) {
   const article = document.createElement("article");
   article.className = "post-card";
@@ -11,7 +23,17 @@ function renderPost(post) {
   // Parse "Page: /foo/bar.html | Topics: a, b" for a clean header
   const header = document.createElement("header");
   header.className = "post-meta";
-  header.textContent = post.promptHeader;
+  const [pagename, topics] = post.promptHeader.split("|");
+  const page_path = document.createElement("h3");
+  page_path.textContent = pagename;
+  const page_topics = document.createElement("h4");
+  page_topics.textContent = topics;
+  header.appendChild(page_path);
+  header.appendChild(page_topics);
+  const timestamp = document.createElement("time");
+  timestamp.textContent = `Date: ${new Date(post.createdAt).toUTCString()}`;
+  timestamp.dateTime = post.createdAt;
+  header.appendChild(timestamp);
 
   const body = document.createElement("div");
   body.className = "post-body";

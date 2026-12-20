@@ -3,5 +3,36 @@ h1 {
 }
 
 h2 {
-	margin: 0px;
+	margin-top: 0px;
+}
+
+.mid {
+	text-align: center;
+}
+
+article.post-card {
+	border-width: 4px;
+	border-style: groove;
+	border-radius: 8px;
+	padding: 0px;
+	background-color:#fffa;
+	margin-bottom:0.5lh;
+}
+
+header.post-meta {
+	background-color: #eeeeeeaa;
+	padding-left:4px;
+}
+div.post-body {
+	padding: 0px 4px 4px 4px;
+}
+h3, h4 {
+	margin: 0;
+}
+
+h4 {
+	white-space: nowrap;
+	overflow: clip;
+	font-size:1em;
+	font-weight:normal;
 }
