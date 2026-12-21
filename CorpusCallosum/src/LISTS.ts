@@ -73,6 +73,11 @@ export const IGNORE_GLOBS = [
   "**/pseudo-cookies.txt",
   "**/analysis.txt",
   "**/page/john/**/*",
+  "**/bargain-bin/linktargets.html",
+  "**/oldstuff/banquet_freemium.js",
+  "**/bargain-bin/linktargets.html",
+  "**/not-cookies.txt",
+  "**/bargain-bin/poverty.html",
 ];
 
 export const DATA_DIR = "./data";
