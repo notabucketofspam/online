@@ -109,8 +109,9 @@ async function maybeTrickleGenerate() {
  */
 async function quakeMain(req: Request, res: Response) {
   try {
-    const offset = Math.max(0, Number.parseInt(String(req.query.offset ?? "0"), 10) || 0);
     const limit = Math.min(25, Math.max(1, Number.parseInt(String(req.query.limit ?? "10"), 10) || 10));
+    const before = typeof req.query.before === "string" ? req.query.before : "";
+    const after = typeof req.query.after === "string" ? req.query.after : "";
 
     let total = await redisClient.lLen(FEED_KEY);
 
@@ -127,15 +128,50 @@ async function quakeMain(req: Request, res: Response) {
       void maybeTrickleGenerate();
     }
 
-    if (offset >= total) {
+    if (total === 0) {
       // You have read everything there is to read
       res.status(202).json({ posts: [], total, retryAfterMs: 3000 });
       return;
     }
 
-    const raw = await redisClient.lRange(FEED_KEY, offset, offset + limit - 1);
-    const posts = raw.map((item) => JSON.parse(item) as QuakePost);
-    res.json({ posts, total, nextOffset: offset + posts.length });
+    // Mode 1: User already reached the bottom and is waiting for newly generated posts
+    if (after) {
+      const raw = await redisClient.lRange(FEED_KEY, 0, -1);
+      const idx = raw.findIndex((s) => s.includes(after));
+
+      // Still at index 0 -> nothing new has finished generating yet
+      if (idx === 0) {
+        res.status(202).json({ posts: [], total, retryAfterMs: 4000 });
+        return;
+      }
+
+      // Grab up to `limit` posts newer than `after` (or newest `limit` if `after` was trimmed)
+      const slice = idx === -1 ? raw.slice(0, limit) : raw.slice(Math.max(0, idx - limit), idx);
+      // Reverse so newly generated posts append in generation order
+      const posts = slice.reverse().map((s) => JSON.parse(s) as QuakePost);
+      res.json({ posts, total, hasMoreOlder: false });
+      return;
+    }
+
+    // Mode 2: Initial load or scrolling backward through existing posts
+    const raw = await redisClient.lRange(FEED_KEY, 0, -1);
+    let start = 0;
+
+    if (before) {
+      const idx = raw.findIndex((s) => s.includes(before));
+      if (idx === -1 || idx + 1 >= raw.length) {
+        // No older posts left—tell the client to switch to `after` mode
+        res.json({ posts: [], total, hasMoreOlder: false });
+        return;
+      }
+      start = idx + 1;
+    }
+
+    const slice = raw.slice(start, start + limit);
+    const posts = slice.map((s) => JSON.parse(s) as QuakePost);
+    const hasMoreOlder = start + slice.length < raw.length;
+
+    res.json({ posts, total, hasMoreOlder });
   } catch (err) {
     console.error("[quake] error:", err);
     res.status(500).json({ message: "quake problem", err });

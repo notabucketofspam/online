@@ -1,7 +1,9 @@
 const API_URL = "/api/cdi/quake";
 const PAGE_SIZE = 10;
 
-let offset = 0;
+let oldestId = null;
+let newestId = null;
+let exhaustedHistory = false;
 let isLoading = false;
 
 const seenIds = new Set();
@@ -64,7 +66,14 @@ async function loadNextBatch() {
   sentinelEl.textContent = "Loading...";
 
   try {
-    const res = await fetch(`${API_URL}?offset=${offset}&limit=${PAGE_SIZE}`, {
+    const params = new URLSearchParams({ limit: String(PAGE_SIZE) });
+    if (exhaustedHistory && newestId) {
+      params.set("after", newestId);
+    } else if (oldestId) {
+      params.set("before", oldestId);
+    }
+
+    const res = await fetch(`${API_URL}?${params.toString()}`, {
       method: "GET",
       cache: "no-store",
     });
@@ -92,7 +101,21 @@ async function loadNextBatch() {
       added++;
     }
     feedEl.appendChild(frag);
-    offset = data.nextOffset;
+
+    if (data.posts.length > 0) {
+      if (exhaustedHistory) {
+        // In `after` mode, posts are reversed so the last one is the newest
+        newestId = data.posts.at(-1).id;
+      } else {
+        // In initial / `before` mode, index 0 is newest and last is oldest
+        if (!newestId) newestId = data.posts[0].id;
+        oldestId = data.posts.at(-1).id;
+      }
+    }
+    if (!data.hasMoreOlder) {
+      exhaustedHistory = true;
+    }
+
     isLoading = false;
 
     // Re-arm observer: if the screen is tall and the sentinel is still
