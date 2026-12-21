@@ -22,7 +22,10 @@ export type ContentFn<T> = (...x: any[]) => Promise<T | null>;
 export async function withLock<T>(content_fn: ContentFn<T>, lockname: string, ttl: number = 200, cfn_args: any[] = []): Promise<T | null> {
   let content: T | null = null;
   const token = crypto.randomUUID();
-  const ok = await redisClient.set(lockname, token, { condition: 'NX', EX: ttl });
+  const ok = await redisClient.set(lockname, token, {
+    condition: 'NX',
+    expiration: { type: 'EX', value: ttl }
+  });
 
   if (ok === "OK") try {
     content = await content_fn(...cfn_args);
