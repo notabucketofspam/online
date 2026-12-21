@@ -18,7 +18,7 @@ export const quakeflow = {
       "thinking_mode": "auto",
       "max_tokens": 257,
       "sampling_mode": "custom",
-      "temperature": 0.85,
+      "temperature": 0.90,
       "top_p": 0.9,
       "top_k": 40,
       "min_p": 0.05,
