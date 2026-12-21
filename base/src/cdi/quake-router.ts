@@ -47,16 +47,25 @@ async function generateIntoBuffer(count = 1): Promise<QuakePost | null> {
         createdAt: Date.now(),
       };
 
-      await redisClient
-        .multi()
-        .lPush(FEED_KEY, JSON.stringify(post))
-        .lTrim(FEED_KEY, 0, MAX_POSTS - 1)
-        .exec();
+      if (looksLikeCodeComments(text)) {
+        // try again, loser
+        --i;
+        continue;
+      } else {
+        // high-quality content
+        await redisClient
+          .multi()
+          .lPush(FEED_KEY, JSON.stringify(post))
+          .lTrim(FEED_KEY, 0, MAX_POSTS - 1)
+          .exec();
 
-      lastPost = post;
+        lastPost = post;
+      }
     }
 
-    await redisClient.set(COOLDOWN_KEY, "1", { EX: COOLDOWN_SEC });
+    await redisClient.set(COOLDOWN_KEY, "1", {
+      expiration: { type: 'EX', value: COOLDOWN_SEC }
+    });
     return lastPost;
   } catch (err) {
     console.error("[quake] generation failed:", err);
@@ -64,11 +73,34 @@ async function generateIntoBuffer(count = 1): Promise<QuakePost | null> {
   }
 }
 
+const CODE_COMMENT_RE =
+  /\b(event listener|the dom|innerhtml|empty array|document\.|queryselector|onload|console\.log|add all events|page is fully loaded|before the page|button event|prevent the browser)\b/gi;
+
+/**this is how we filter out the code comments from our messages*/
+function looksLikeCodeComments(text: string): boolean {
+  const hits = new Set(
+    [...text.matchAll(CODE_COMMENT_RE)].map((m) => m[0].toLowerCase())
+  );
+  // 2+ distinct DOM/JS plumbing phrases is almost always a comment dump
+  if (hits.size >= 2) return true;
+
+  // Fallback: 1 hit + mostly short, uncapitalized lines
+  if (hits.size === 1) {
+    const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+    const lowercaseStarts = lines.filter((l) => /^[a-z]/.test(l)).length;
+    if (lines.length >= 4 && lowercaseStarts / lines.length >= 0.7) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 /** Fire-and-forget background refresh if cooldown has expired */
 async function maybeTrickleGenerate() {
   const onCooldown = await redisClient.exists(COOLDOWN_KEY);
   if (!onCooldown) {
-    void withLock(generateIntoBuffer, LOCK_KEY, LOCK_TTL_SEC, [1]);
+    void withLock(generateIntoBuffer, LOCK_KEY, LOCK_TTL_SEC, [3]);
   }
 }
 
@@ -95,22 +127,13 @@ async function quakeMain(req: Request, res: Response) {
       void maybeTrickleGenerate();
     }
 
-    if (total === 0) {
-      // Another request holds the cold-start lock; tell the client to retry shortly
-      res.status(202).json({ posts: [], total: 0, retryAfterMs: 3000 });
+    if (offset >= total) {
+      // You have read everything there is to read
+      res.status(202).json({ posts: [], total, retryAfterMs: 3000 });
       return;
     }
 
-    // Wrap around the ring buffer if the user scrolls past the end
-    const start = offset % total;
-    const end = start + limit - 1;
-    let raw = await redisClient.lRange(FEED_KEY, start, end);
-
-    if (raw.length < limit && total > raw.length) {
-      const remainder = await redisClient.lRange(FEED_KEY, 0, limit - raw.length - 1);
-      raw = [...raw, ...remainder];
-    }
-
+    const raw = await redisClient.lRange(FEED_KEY, offset, offset + limit - 1);
     const posts = raw.map((item) => JSON.parse(item) as QuakePost);
     res.json({ posts, total, nextOffset: offset + posts.length });
   } catch (err) {

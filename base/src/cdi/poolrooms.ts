@@ -43,6 +43,8 @@ const TOPIC_POOLS = {
   ],
 };
 
+const BAD_PATH_RE = /\/(js|dist|src|scripts?|cgi-bin|soundboard|john)\b/i;
+
 export async function init_poolrooms() {
   const __pool_topics = new Set<string>();
   const __pool_paths = new Set<string>();
@@ -51,8 +53,11 @@ export async function init_poolrooms() {
   try {
     const corpusPools = await loadPoolsFromJsonl("./keys/corpo.jsonl");
     const { prefixes, topics } = corpusPools;
-    for (const p of prefixes)
-      __pool_paths.add(miniature(p));
+    for (const p of prefixes) {
+      const clean = miniature(p);
+      if (!BAD_PATH_RE.test(clean))
+        __pool_paths.add(clean);
+    }
     for (const t of topics)
       __pool_topics.add(miniature(t));
   } catch (err) {
