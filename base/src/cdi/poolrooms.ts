@@ -109,7 +109,7 @@ export async function init_poolrooms() {
   pool_paths.push(...filtered_paths);
 
   // console.log(`init_poolrooms: loaded ${pool_topics.length} topics and ${pool_paths.length} paths`);
-  console.log(pool_paths);
+  // console.log(pool_paths.sort());
 }
 
 export {
