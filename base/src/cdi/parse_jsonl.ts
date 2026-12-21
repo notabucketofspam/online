@@ -29,7 +29,8 @@ export async function loadPoolsFromJsonl(jsonlPath: string): Promise<CorpusPools
       // Turn "/food-time/lawsuit.html" -> "/food-time"
       const dir = path.posix.dirname(pagePath!);
       if (dir && dir !== "." && dir !== "/") {
-        prefixes.add(dir);
+        const basedir = dir.replace(/(\/.*?)(\/.*?)*$/, "$1");
+        prefixes.add(basedir);
       }
 
       // Only take the first 2-3 topics per entry to avoid scraped CSS class noise at the tail
