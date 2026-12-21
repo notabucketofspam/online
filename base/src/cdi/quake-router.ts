@@ -43,7 +43,7 @@ async function generateIntoBuffer(count = 1): Promise<QuakePost | null> {
       const post: QuakePost = {
         id: crypto.randomUUID(),
         promptHeader,
-        text,
+        text: trimIncompleteEnding(text),
         createdAt: Date.now(),
       };
 
@@ -71,29 +71,6 @@ async function generateIntoBuffer(count = 1): Promise<QuakePost | null> {
     console.error("[quake] generation failed:", err);
     return lastPost;
   }
-}
-
-const CODE_COMMENT_RE =
-  /\b(event listener|the dom|innerhtml|empty array|document\.|queryselector|onload|console\.log|add all events|page is fully loaded|before the page|button event|prevent the browser)\b/gi;
-
-/**this is how we filter out the code comments from our messages*/
-function looksLikeCodeComments(text: string): boolean {
-  const hits = new Set(
-    [...text.matchAll(CODE_COMMENT_RE)].map((m) => m[0].toLowerCase())
-  );
-  // 2+ distinct DOM/JS plumbing phrases is almost always a comment dump
-  if (hits.size >= 2) return true;
-
-  // Fallback: 1 hit + mostly short, uncapitalized lines
-  if (hits.size === 1) {
-    const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
-    const lowercaseStarts = lines.filter((l) => /^[a-z]/.test(l)).length;
-    if (lines.length >= 4 && lowercaseStarts / lines.length >= 0.7) {
-      return true;
-    }
-  }
-
-  return false;
 }
 
 /** Fire-and-forget background refresh if cooldown has expired */
@@ -182,3 +159,33 @@ router.get("/", quakeMain);
 export {
   router as rt_quake,
 };
+
+const CODE_COMMENT_RE =
+  /\b(event listener|the dom|innerhtml|empty array|document\.|queryselector|onload|console\.log|add all events|page is fully loaded|before the page|button event|prevent the browser)\b/gi;
+
+/**this is how we filter out the code comments from our messages*/
+function looksLikeCodeComments(text: string): boolean {
+  const hits = new Set(
+    [...text.matchAll(CODE_COMMENT_RE)].map((m) => m[0].toLowerCase())
+  );
+  // 2+ distinct DOM/JS plumbing phrases is almost always a comment dump
+  if (hits.size >= 2) return true;
+
+  // Fallback: 1 hit + mostly short, uncapitalized lines
+  if (hits.size === 1) {
+    const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+    const lowercaseStarts = lines.filter((l) => /^[a-z]/.test(l)).length;
+    if (lines.length >= 4 && lowercaseStarts / lines.length >= 0.7) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+function trimIncompleteEnding(text: string): string {
+  const trimmed = text.trim();
+  if (/[.!?)"'™]$/.test(trimmed)) return trimmed;
+  const lastEnd = Math.max(trimmed.lastIndexOf("."), trimmed.lastIndexOf("!"), trimmed.lastIndexOf("?"));
+  return lastEnd > trimmed.length * 0.5 ? trimmed.slice(0, lastEnd + 1) : trimmed;
+}
