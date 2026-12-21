@@ -40,7 +40,7 @@ function extractFromHtml(raw: string): { prose: string[]; tags: string[] } {
 
   // Use <title> and headings for topics instead of CSS classes/IDs
   $("title, h1, h2, h3").each((_, el) => {
-    const t = $(el).text().replace(/\s+/g, " ").trim().toLowerCase();
+    const t = $(el).text().replace(/\s+/g, " ").trim().toLowerCase().replace(/\s*-\s*waluigi-servebeer\.com$/i, "");
     if (t.length >= 3 && t.length <= 36) tags.add(t);
   });
 
