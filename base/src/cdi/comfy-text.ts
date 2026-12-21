@@ -19,7 +19,7 @@ export function cleanGeneratedPost(raw: string): string | null {
   const cleaned = paragraphs.join("\n\n").trim();
 
   // Reject 1-line stubs (tweak up/down to taste)
-  if (cleaned.length < 27) return null;
+  if (cleaned.length < 0x40) return null;
   return cleaned;
 }
 

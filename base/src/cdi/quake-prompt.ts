@@ -23,13 +23,12 @@ function slugify(s: string): string {
 
 export function quakePrompt(): string {
   let prefix = rember(pool_paths);
-  if (gamble(1)) {
+  if (gamble(2)) {
     prefix = `/html/page/${slugify(pickFresh(pool_topics))}`;
   }
 
-  // Pick five (5) topics
+  // Pick some topics
   const topics = [
-    pickFresh(pool_topics),
     pickFresh(pool_topics),
     pickFresh(pool_topics),
     pickFresh(pool_topics),

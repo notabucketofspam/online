@@ -15,24 +15,32 @@ article.post-card {
 	border-style: groove;
 	border-radius: 8px;
 	padding: 0px;
-	background-color:#fffa;
-	margin-bottom:0.5lh;
+	background-color: #fffa;
+	margin-bottom: 0.5lh;
 }
 
 header.post-meta {
 	background-color: #eeeeeeaa;
-	padding-left:4px;
+	padding-left: 4px;
 }
+
+	header.post-meta time {
+		font-weight: bold;
+		font-variant:small-caps;
+	}
+
 div.post-body {
 	padding: 0px 4px 4px 4px;
 }
+
 h3, h4 {
 	margin: 0;
 	white-space: nowrap;
 	overflow: clip;
+	display:none;
 }
 
 h4 {
-	font-size:1em;
-	font-weight:normal;
+	font-size: 1em;
+	font-weight: normal;
 }

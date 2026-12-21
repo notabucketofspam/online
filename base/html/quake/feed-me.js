@@ -4,6 +4,17 @@ const PAGE_SIZE = 10;
 let offset = 0;
 let isLoading = false;
 
+const dateTimeIntl = new Intl.DateTimeFormat("en-US", {
+  weekday: 'long',
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  hour12: true,
+  hour: 'numeric',
+  minute: 'numeric',
+  calendar: 'gregory',
+});
+
 /**
  * @typedef QuakePost
  * @prop {string} id
@@ -31,7 +42,7 @@ function renderPost(post) {
   header.appendChild(page_path);
   header.appendChild(page_topics);
   const timestamp = document.createElement("time");
-  timestamp.textContent = `Date: ${new Date(post.createdAt).toUTCString()}`;
+  timestamp.textContent = `${dateTimeIntl.format(new Date(post.createdAt))}`;
   timestamp.dateTime = post.createdAt;
   header.appendChild(timestamp);
 
