@@ -71,6 +71,7 @@ export const IGNORE_GLOBS = [
   "**/oldstuff/banquet-low.js",
   "**/readme.md",
   "**/pseudo-cookies.txt",
+  "**/analysis.txt",
   "**/page/john/**/*",
 ];
 
