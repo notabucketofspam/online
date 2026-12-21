@@ -1,5 +1,6 @@
 import * as cheerio from "cheerio";
 import ts from "@typescript/typescript6";
+import type { AnyNode } from 'domhandler';
 
 import {
   looksLikeProse,
@@ -9,6 +10,7 @@ import {
 
 import {
   GENERIC_WORDS,
+  INLINE_TAGS,
 } from "./LISTS.js";
 
 function extractPathTags(relPath: string): string[] {
@@ -52,11 +54,37 @@ function extractFromHtml(raw: string): { prose: string[]; tags: string[] } {
 
   // Remove non-content elements, then extract visible block text
   $("script, style, noscript, svg, template").remove();
-  $("p, h1, h2, h3, h4, h5, h6, li, blockquote, figcaption, pre, td, label").each((_, el) => {
-    if ($(el).find("p, li, blockquote, pre, td").length > 0) return;
-    const text = $(el).text().replace(/\s+/g, " ").trim();
-    if (text.length >= 25) prose.push(text);
-  });
+  const root: cheerio.Cheerio<AnyNode> = $("body").length ? $("body") : $.root();
+
+  function walkBlocks(nodes: any[]) {
+    let buf = "";
+    const flush = () => {
+      const text = buf.replace(/\s+/g, " ").trim();
+      buf = "";
+      if (text.length >= 25) prose.push(text);
+    };
+
+    for (const node of nodes) {
+      if (node.type === "text") {
+        buf += node.data;
+      } else if (node.type === "tag") {
+        const tag = node.name.toLowerCase();
+        if (INLINE_TAGS.has(tag)) {
+          buf += $(node).text();
+        } else if (/^h[1-6]$/.test(tag) && $(node).text().trim().endsWith(":")) {
+          // Re-attach heading lead-ins like "The First Bites:" to the following text
+          flush();
+          buf += $(node).text() + " ";
+        } else {
+          flush();
+          if (node.children) walkBlocks(node.children);
+        }
+      }
+    }
+    flush();
+  }
+
+  walkBlocks(root.contents().toArray());
 
   return { prose, tags: [...tags] };
 }

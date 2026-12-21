@@ -19,6 +19,12 @@ export const TEXT_EXTS = new Set([
   ".md",
 ]);
 
+export const INLINE_TAGS = new Set([
+  "a", "abbr", "b", "cite", "code", "del", "em", "i", "ins",
+  "kbd", "mark", "q", "s", "samp", "small", "span", "strong",
+  "sub", "sup", "time", "u", "var",
+]);
+
 export const IGNORE_GLOBS = [
   "**/node_modules/**",
   "**/.git/**",
