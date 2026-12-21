@@ -64,8 +64,13 @@ async function main(SITE_ROOT: string) {
     extracted.prose = deduper.filter(extracted.prose);
     if (extracted.prose.length === 0) continue;
 
+    const abridgedPath = relPath
+      .replace(/\\/g, "/")
+      .replace(/^html\//g, '')
+      .replace(/^page\//g, '');
+
     const allTags = [...new Set([...extractPathTags(relPath), ...extracted.tags])].slice(0, 4);
-    const header = `Page: /${relPath.replace(/\\/g, "/")}${allTags.length ? ` | Topics: ${allTags.join(", ")}` : ""}`;
+    const header = `Page: /${abridgedPath}${allTags.length ? ` | Topics: ${allTags.join(", ")}` : ""}`;
 
     for (const chunk of chunkProse(extracted.prose)) {
       records.push({ text: `${header}\n\n${chunk}` });
@@ -82,7 +87,7 @@ async function main(SITE_ROOT: string) {
     records.map((r) => r.text).join("\n\n---\n\n"),
     "utf8");
   if (PRINT_OUTPUT)
-  console.log(`${siteRootBasename}:
+    console.log(`${siteRootBasename}:
   Wrote ${records.length} chunks
   dropped ${deduper.droppedExact} exact duplicate blocks
   dropped ${deduper.droppedNear} near-duplicate blocks`);

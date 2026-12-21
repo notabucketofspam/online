@@ -26,7 +26,7 @@ export async function loadPoolsFromJsonl(jsonlPath: string): Promise<CorpusPools
 
       const [, pagePath, rawTopics] = match;
 
-      // Turn "/html/page/food-time/lawsuit.html" -> "/html/page/food-time"
+      // Turn "/food-time/lawsuit.html" -> "/food-time"
       const dir = path.posix.dirname(pagePath!);
       if (dir && dir !== "." && dir !== "/") {
         prefixes.add(dir);

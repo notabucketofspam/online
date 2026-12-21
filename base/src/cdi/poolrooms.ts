@@ -14,14 +14,14 @@ function somefilter(arr: Set<string>): string[] {
 
 // some of the junk that gemini came up with. it's okay i guess.
 const PATH_PREFIXES = [
-  "/html/page/reviews",
-  "/html/page/legal",
-  "/html/page/food-time",
-  "/html/page/intel",
-  "/html/page/meat-substrate",
-  "/html/page/personality-exam",
-  "/html/page/bargain-bin",
-  "/html/page/newsletter",
+  "/reviews",
+  "/legal",
+  "/food-time",
+  "/intel",
+  "/meat-substrate",
+  "/personality-exam",
+  "/bargain-bin",
+  "/newsletter",
   "/cgi-bin",
 ];
 
@@ -109,6 +109,7 @@ export async function init_poolrooms() {
   pool_paths.push(...filtered_paths);
 
   // console.log(`init_poolrooms: loaded ${pool_topics.length} topics and ${pool_paths.length} paths`);
+  console.log(pool_paths);
 }
 
 export {
