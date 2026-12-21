@@ -1,6 +1,7 @@
 export const GENERIC_WORDS = new Set([
   "index", "main", "style", "styles", "app", "script", "scripts",
   "assets", "public", "static", "cgi", "bin", "src", "css", "js", "html",
+  "page", "basic"
 ]);
 
 export const JSDOC_TAG_RE =
@@ -9,7 +10,7 @@ export const JSDOC_TAG_RE =
 export const TEXT_EXTS = new Set([
   ".html",
   ".htm",
-  ".css",
+  // ".css",
   ".js",
   ".ts",
   ".pl",
@@ -57,6 +58,14 @@ export const IGNORE_GLOBS = [
   "**/party-og.js",
   "**/*.component.*",
   "**/time_notes.txt",
+  "**/pumpkin-soup.md",
+  "**/cgi-bin/fact.js",
+  "**/win97/src/livekit.ts",
+  "**/oldstuff/banquet.js",
+  "**/oldstuff/banquet-low.js",
+  "**/readme.md",
+  "**/pseudo-cookies.txt",
+  "**/page/john/**/*",
 ];
 
 export const DATA_DIR = "./data";

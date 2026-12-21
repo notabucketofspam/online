@@ -55,7 +55,7 @@ async function main(SITE_ROOT: string) {
       extracted = extractFromMarkdown(raw);
     else
       extracted = {
-        prose: raw.split(/\n{2,}/)
+        prose: raw.split(/\r?\n\r?\n+/)
           .map((s) => s.trim())
           .filter((s) => s.length >= 25 && s.includes(" ")),
         tags: []
@@ -64,7 +64,7 @@ async function main(SITE_ROOT: string) {
     extracted.prose = deduper.filter(extracted.prose);
     if (extracted.prose.length === 0) continue;
 
-    const allTags = [...new Set([...extractPathTags(relPath), ...extracted.tags])].slice(0, 12);
+    const allTags = [...new Set([...extractPathTags(relPath), ...extracted.tags])].slice(0, 4);
     const header = `Page: /${relPath.replace(/\\/g, "/")}${allTags.length ? ` | Topics: ${allTags.join(", ")}` : ""}`;
 
     for (const chunk of chunkProse(extracted.prose)) {

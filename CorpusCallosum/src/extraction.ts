@@ -24,46 +24,41 @@ function extractFromHtml(raw: string): { prose: string[]; tags: string[] } {
   const prose: string[] = [];
   const tags = new Set<string>();
 
-  // Grab HTML comments before stripping scripts/styles
+  // Grab HTML comments (skip empty/filtered ones)
   const walkComments = (nodes: any[]) => {
     for (const node of nodes) {
       if (node.type === "comment" && node.data?.trim()) {
-        prose.push(cleanComment(node.data.trim()) || "");
+        const cleaned = cleanComment(node.data.trim());
+        if (cleaned) prose.push(cleaned);
       }
       if (node.children) walkComments(node.children);
     }
   };
   walkComments($.root().contents().toArray());
 
-  // Grab class/id names and alt/title prose
-  $("*").each((_, el) => {
-    const cls = $(el).attr("class");
-    const id = $(el).attr("id");
-    if (cls) cls.split(/\s+/).forEach((c) => tags.add(humanizeIdentifier(c)));
-    if (id) tags.add(humanizeIdentifier(id));
-
-    const alt = $(el).attr("alt")?.trim();
-    const title = $(el).attr("title")?.trim();
-    if (alt && alt.split(/\s+/).length >= 3) prose.push(alt);
-    if (title && title.split(/\s+/).length >= 3) prose.push(title);
+  // Use <title> and headings for topics instead of CSS classes/IDs
+  $("title, h1, h2, h3").each((_, el) => {
+    const t = $(el).text().replace(/\s+/g, " ").trim().toLowerCase();
+    if (t.length >= 3 && t.length <= 36) tags.add(t);
   });
 
-  // extract from inline script tags
-  $("script:not([src])").each((_, el) => {
-    const js = extractFromJsTs($(el).text());
-    prose.push(...js.prose);
-    js.tags.forEach((t) => tags.add(t));
+  // Still grab descriptive alt/title text
+  $("[alt], [title]").each((_, el) => {
+    const alt = $(el).attr("alt")?.trim();
+    const title = $(el).attr("title")?.trim().replace(/\s*-\s*waluigi-servebeer\.com$/i, "");
+    if (alt && alt.split(/\s+/).length >= 4) prose.push(alt);
+    if (title && title.split(/\s+/).length >= 4) prose.push(title);
   });
 
   // Remove non-content elements, then extract visible block text
   $("script, style, noscript, svg, template").remove();
-  $("p, h1, h2, h3, h4, h5, h6, li, blockquote, figcaption, pre, td").each((_, el) => {
+  $("p, h1, h2, h3, h4, h5, h6, li, blockquote, figcaption, pre, td, label").each((_, el) => {
     if ($(el).find("p, li, blockquote, pre, td").length > 0) return;
     const text = $(el).text().replace(/\s+/g, " ").trim();
     if (text.length >= 25) prose.push(text);
   });
 
-  return { prose, tags: [...tags].filter((t) => t.length > 2) };
+  return { prose, tags: [...tags] };
 }
 
 function extractFromCss(raw: string): { prose: string[]; tags: string[] } {
@@ -115,8 +110,8 @@ function extractFromJsTs(raw: string, fileName = "file.ts"): { prose: string[]; 
 
   function visit(node: ts.Node) {
     // 1. Comments (stored as trivia on AST nodes rather than as nodes themselves)
-    collectComments(ts.getLeadingCommentRanges(raw, node.getFullStart()));
-    collectComments(ts.getTrailingCommentRanges(raw, node.getEnd()));
+    // collectComments(ts.getLeadingCommentRanges(raw, node.getFullStart()));
+    // collectComments(ts.getTrailingCommentRanges(raw, node.getEnd()));
 
     // 2. Standard strings & non-interpolated template literals
     if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
@@ -220,7 +215,7 @@ function extractFromMarkdown(raw: string): { prose: string[]; tags: string[] } {
     .replace(/`([^`]+)`/g, "$1");
 
   const prose = cleaned
-    .split(/\n{2,}/)
+    .split(/\r?\n\r?\n+/)
     .map((s) => s.replace(/\t/g, "").replace(/^\s*/, "").replace(/ +/g, " ").trim())
     .filter((s) => s.length >= 25 && s.includes(" "));
 
