@@ -116,7 +116,8 @@ export async function shuffler() {
       if (!body) continue;
 
       const record = JSON.stringify({ text: `${header}\n\n${body}` });
-      const copies = isLongFormProse(kept) ? ESSAY_WEIGHT : 1;
+      const isRepeatedTemplate = /\/(food\.html|2025\.html|punch\/index\.html)/i.test(String(header));
+      const copies = !isRepeatedTemplate && isLongFormProse(kept) ? ESSAY_WEIGHT : 1;
       if (copies > 1) upweighted++;
 
       for (let c = 0; c < copies; c++) {
