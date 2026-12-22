@@ -4,7 +4,8 @@ import { getGarbageEndpoint } from "./garbage_island.ts";
 
 /** Drops an incomplete final paragraph if generation hit max_tokens mid-sentence */
 export function cleanGeneratedPost(raw: string): string | null {
-  const paragraphs = raw.trim().split(/\n{2,}/);
+  const raw_II = raw.replace(/^\s*,[^\n]*\n+/, "");
+  const paragraphs = raw_II.trim().split(/\n{2,}/);
 
   // Drop incomplete trailing paragraph if it hit max_tokens mid-sentence
   if (paragraphs.length > 1 && !/[.!?)"']$/.test(paragraphs.at(-1)!)) {

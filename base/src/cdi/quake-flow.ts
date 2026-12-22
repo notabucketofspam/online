@@ -57,7 +57,7 @@ const quakeflow = {
     "inputs": {
       "model": "Llama-3.2-3B.Q8_0.gguf",
       "context_size": 4096,
-      "gpu_layers": "",
+      "gpu_layers": "99",
       "main_gpu": 0,
       "port": 8080,
       "threads": "",
@@ -70,7 +70,7 @@ const quakeflow = {
       "no_mmap": false,
       "flash_attention_mode": "auto",
       "mmproj": "(none - text only)",
-      "sleep_idle_seconds": 0,
+      "sleep_idle_seconds": 5,
       "api_key_file": "",
       "api_key_env": "LLAMACPP_API_KEY",
       "media_path": "",
@@ -92,6 +92,9 @@ export interface QuakeFlowOptions {
   repeat_penalty: number;
   presence_penalty: number;
   frequency_penalty: number;
+  context_size: number;
+  binary_path: string;
+  extra_args: string;
 }
 
 export function createQuakeFlow(options: Partial<QuakeFlowOptions>): typeof quakeflow {
@@ -118,6 +121,12 @@ export function createQuakeFlow(options: Partial<QuakeFlowOptions>): typeof quak
     flow["7"].inputs.frequency_penalty = options.frequency_penalty;
   if (typeof options.model === "string")
     flow["9"].inputs.model = options.model;
+  if (typeof options.context_size === "number")
+    flow["9"].inputs.context_size = options.context_size;
+  if (typeof options.binary_path === "string")
+    flow["9"].inputs.binary_path = options.binary_path;
+  if (typeof options.extra_args === "string")
+    flow["9"].inputs.extra_args = options.extra_args;
   return flow;
 }
 
@@ -132,12 +141,15 @@ export const quake_llama32 = createQuakeFlow({
   repeat_penalty: 1.15,
   presence_penalty: 0.2,
   frequency_penalty: 0.0,
+  context_size: 4096,
+  binary_path: "/art/llama.cpp/build/bin/llama-server",
+  extra_args: "--jinja --chat-template-file /art/ComfyUI/models/LLM/gguf/raw_llama32.jinja",
 });
 
 export const quake_gemma4 = createQuakeFlow({
-  model: "waluigi_gemma4_e4b.Q4_K_M.gguf",
+  model: "waluigi_gemma4_e4b.Q5_K_M.gguf",
   thinking_mode: "off",
-  max_tokens: 385,
+  max_tokens: 449,
   temperature: 1.0,
   top_p: 0.95,
   top_k: 64,
@@ -145,4 +157,7 @@ export const quake_gemma4 = createQuakeFlow({
   repeat_penalty: 1.05,
   presence_penalty: 0.0,
   frequency_penalty: 0.0,
+  context_size: 2048,
+  binary_path: "/art/llama.cpp/build/bin/llama-server",
+  extra_args: "--jinja --chat-template-file /art/ComfyUI/models/LLM/gguf/raw_gemma4.jinja",
 });

@@ -7,6 +7,7 @@ import { quakePrompt } from "./quake-prompt.ts";
 import { quake_llama32, quake_gemma4 } from "./quake-flow.ts";
 import { withLock } from "./redis-mutex.ts";
 import { redisClient } from "../express_app.ts";
+import { gamble } from "../util_dump.ts";
 
 const FEED_KEY = "quake:feed";
 const LOCK_KEY = "quake:lock";
@@ -32,9 +33,11 @@ async function generateIntoBuffer(count = 1): Promise<QuakePost | null> {
       const promptHeader = quakePrompt();
       const isLast = i === count - 1;
 
+      const whichWorkflow = gamble(2) ? quake_llama32 : quake_gemma4;
+
       const text = await runComfyText(promptHeader, {
         releaseAfter: isLast,
-        workflow: quake_gemma4,
+        workflow: whichWorkflow,
         GENERATE_NODE_ID: "7",
         OUTPUT_NODE_ID: "8",
       });
@@ -77,7 +80,7 @@ async function generateIntoBuffer(count = 1): Promise<QuakePost | null> {
 async function maybeTrickleGenerate() {
   const onCooldown = await redisClient.exists(COOLDOWN_KEY);
   if (!onCooldown) {
-    void withLock(generateIntoBuffer, LOCK_KEY, LOCK_TTL_SEC, [3]);
+    void withLock(generateIntoBuffer, LOCK_KEY, LOCK_TTL_SEC, [1]);
   }
 }
 
@@ -98,7 +101,7 @@ async function quakeMain(req: Request, res: Response) {
       total = await redisClient.lLen(FEED_KEY);
       if (total > 0) {
         // generate some extras in the background
-        void withLock(generateIntoBuffer, LOCK_KEY, LOCK_TTL_SEC, [10]);
+        void withLock(generateIntoBuffer, LOCK_KEY, LOCK_TTL_SEC, [2]);
       }
     } else {
       // generate another one for future use
