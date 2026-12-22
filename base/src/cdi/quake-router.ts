@@ -4,7 +4,7 @@ import { Request, Response } from "express";
 
 import { runComfyText } from "./comfy-text.ts";
 import { quakePrompt } from "./quake-prompt.ts";
-import { quakeflow } from "./quake-flow.ts";
+import { quake_llama32, quake_gemma4 } from "./quake-flow.ts";
 import { withLock } from "./redis-mutex.ts";
 import { redisClient } from "../express_app.ts";
 
@@ -34,9 +34,9 @@ async function generateIntoBuffer(count = 1): Promise<QuakePost | null> {
 
       const text = await runComfyText(promptHeader, {
         releaseAfter: isLast,
-        workflow: quakeflow,
+        workflow: quake_gemma4,
         GENERATE_NODE_ID: "7",
-        "OUTPUT_NODE_ID": "8",
+        OUTPUT_NODE_ID: "8",
       });
       if (!text) continue;
 

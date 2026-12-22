@@ -31,6 +31,8 @@ interface ComfyTextOptions {
   OUTPUT_NODE_ID: string;
 }
 
+let GARBAGE_ISLAND: string | null = null;
+
 export async function runComfyText(
   prompt: string,
   options: ComfyTextOptions
@@ -39,7 +41,7 @@ export async function runComfyText(
   const workflow = options.workflow;
   const GENERATE_NODE_ID = options.GENERATE_NODE_ID;
   const OUTPUT_NODE_ID = options.OUTPUT_NODE_ID;
-  const COMFY_HOST = await getGarbageEndpoint();
+  const COMFY_HOST = GARBAGE_ISLAND || (GARBAGE_ISLAND = await getGarbageEndpoint());
 
   workflow[GENERATE_NODE_ID].inputs.prompt = prompt;
   workflow[GENERATE_NODE_ID].inputs.seed = crypto.randomInt(1, 2_147_483_647);
